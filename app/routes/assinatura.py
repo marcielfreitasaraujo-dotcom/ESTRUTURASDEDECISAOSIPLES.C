@@ -488,9 +488,27 @@ def cadastros_incompletos():
     return render_template(
         "assinatura/cadastros_incompletos.html",
         linhas=linhas,
-        corretos=sum(1 for x in linhas if not x["problema"]),
-        sem_envio=sum(1 for x in linhas if not x["problema"] and not x["enviado_em"]),
+        corretos=sum(1 for x in linhas if not x["problema"] and not x["robo"]),
+        sem_envio=sum(1 for x in linhas if not x["problema"] and not x["robo"] and not x["enviado_em"]),
+        robos=sum(1 for x in linhas if x["robo"]),
     )
+
+
+@assinatura_bp.route("/assinatura/cadastros-incompletos/desativar-robos", methods=["POST"])
+@login_required
+@admin_obrigatorio
+def desativar_robos_cadastro():
+    from app.services.cadastro import desativar_robos
+
+    try:
+        total = desativar_robos()
+    except Exception:
+        db.session.rollback()
+        logging.getLogger(__name__).exception("Falha ao desativar cadastros de robô")
+        flash("Não foi possível desativar agora. Tente de novo.", "erro")
+        return redirect(url_for("assinatura.cadastros_incompletos"))
+    flash(f"{total} cadastro(s) de robô desativado(s). Nada foi apagado.", "sucesso")
+    return redirect(url_for("assinatura.cadastros_incompletos"))
 
 
 @assinatura_bp.route("/assinatura/cadastros-incompletos/enviar", methods=["POST"])

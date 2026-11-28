@@ -277,6 +277,24 @@ def avaliar_email(endereco: str | None) -> str | None:
     return None
 
 
+_NOME_ROBO = re.compile(r"^[a-z]{8,}$")
+
+
+def _nome_aleatorio(nome: str) -> bool:
+    """Letras sorteadas: muitas consoantes seguidas, poucas vogais ou letras raras demais."""
+    if not _NOME_ROBO.match(nome):
+        return False
+    consoantes = max((len(t) for t in re.findall(r"[^aeiou]+", nome)), default=0)
+    vogais = sum(c in "aeiou" for c in nome) / len(nome)
+    raras = sum(c in "kwyxzjq" for c in nome)
+    return consoantes >= 4 or vogais < 0.3 or (len(nome) == 10 and raras >= 2)
+
+
+def provavel_robo(usuario: Usuario, telefone: str | None) -> bool:
+    """Padrão dos cadastros automáticos: nome de letras aleatórias, sem espaço, sem celular."""
+    return not telefone and _nome_aleatorio((usuario.nome or "").strip())
+
+
 def _filtro_incompletos(consulta):
     return consulta.filter(
         Usuario.email_verificado.is_(False),
@@ -307,6 +325,7 @@ def cadastros_incompletos() -> list[dict]:
             "telefone": formatar_telefone(info.telefone) if info else "",
             "enviado_em": info.lembrete_enviado_em if info else None,
             "problema": avaliar_email(u.username),
+            "robo": provavel_robo(u, info.telefone if info else None),
         }
         for u, info in linhas
     ]
@@ -319,6 +338,17 @@ def _marcar_enviado(usuario_id: int, momento) -> None:
             db.session.add(CadastroInfo(usuario_id=usuario_id, lembrete_enviado_em=momento))
         else:
             info.lembrete_enviado_em = momento
+
+
+def desativar_robos() -> int:
+    """Desativa (sem apagar) os cadastros incompletos com padrão de robô. Devolve quantos."""
+    contas = [x["usuario"] for x in cadastros_incompletos() if x["robo"]]
+    for u in contas:
+        u.ativo = False
+    db.session.commit()
+    if contas:
+        logger.warning("Cadastros de robô desativados: %s", [u.id for u in contas])
+    return len(contas)
 
 
 LIMITE_ENVIO_MANUAL = 25  # por clique, para a página responder rápido
@@ -341,6 +371,9 @@ def enviar_ajuda_cadastro(ids) -> tuple[int, int]:
     enviados = 0
     for usuario in escolhidos[:LIMITE_ENVIO_MANUAL]:
         if avaliar_email(usuario.username):
+            continue
+        info = db.session.get(CadastroInfo, usuario.id)
+        if provavel_robo(usuario, info.telefone if info else None):
             continue
         try:
             codigo = gerar_codigo_verificacao(usuario)

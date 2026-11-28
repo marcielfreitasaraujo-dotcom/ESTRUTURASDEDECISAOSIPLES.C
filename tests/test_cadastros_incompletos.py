@@ -95,3 +95,40 @@ def test_envio_em_partes(app, admin_client, monkeypatch):
 def test_sem_nada_marcado(admin_client):
     html = admin_client.post("/assinatura/cadastros-incompletos/enviar", follow_redirects=True).get_data(as_text=True)
     assert "Marque pelo menos uma pessoa" in html
+
+
+# ------------------------------------------------------------- robôs
+
+
+def test_padrao_de_robo():
+    from app.services.cadastro import _nome_aleatorio
+
+    for n in ("jtqnhjnhsq", "qnyqpiiujn", "sffoozevjf", "frdppgtkff", "uvofihzkuq"):
+        assert _nome_aleatorio(n), n
+    for n in ("fernanda", "alessandra", "francisco", "guilherme", "Carlos Berlin", "maria silva", "Katharina", "ana"):
+        assert not _nome_aleatorio(n), n
+
+
+def test_desativar_robos_sem_apagar(app, admin_client):
+    robo = criar(app, "alex@wardleconsulting.com", nome="jtqnhjnhsq")
+    gente = criar(app, "carllos86@gmail.com", nome="Carlos Berlin")
+    robo_com_cel = criar(app, "x@gmail.com", nome="qnyqpiiujn", telefone="99991670000")  # com celular: não é marcado
+    html = admin_client.get("/assinatura/cadastros-incompletos").get_data(as_text=True)
+    assert "Provável robô" in html and "Desativar os 1 cadastros de robô" in html
+    assert f'value="{robo}" aria-label="Enviar para jtqnhjnhsq"\n                     disabled' in html
+
+    limpar_outbox()
+    admin_client.post("/assinatura/cadastros-incompletos/enviar", data={"usuario_id": [robo]})
+    assert OUTBOX == []  # robô nunca recebe, mesmo com formulário forjado
+
+    html = admin_client.post("/assinatura/cadastros-incompletos/desativar-robos", follow_redirects=True).get_data(as_text=True)
+    assert "1 cadastro(s) de robô desativado(s)" in html and "wardleconsulting" not in html
+    with app.app_context():
+        assert db.session.get(Usuario, robo).ativo is False  # continua no banco
+        assert db.session.get(Usuario, gente).ativo is True
+        assert db.session.get(Usuario, robo_com_cel).ativo is True
+
+
+def test_desativar_robos_so_admin(app):
+    c = app.test_client()
+    assert c.post("/assinatura/cadastros-incompletos/desativar-robos").status_code == 302

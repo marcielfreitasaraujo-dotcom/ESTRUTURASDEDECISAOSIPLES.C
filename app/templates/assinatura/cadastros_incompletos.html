@@ -14,11 +14,22 @@
 <article class="card">
   <p>
     <strong>{{ linhas|length }}</strong> cadastro(s) incompleto(s) ·
-    <strong>{{ corretos }}</strong> com e-mail correto ·
+    <strong>{{ robos }}</strong> com padrão de robô ·
+    <strong>{{ corretos }}</strong> de pessoas com e-mail correto ·
     <strong>{{ sem_envio }}</strong> ainda sem o e-mail de ajuda.
   </p>
   <p class="muted" style="font-size:0.9rem">E-mails com erro de digitação ou inválidos ficam de fora: o envio iria se perder.
     Quem já recebeu aparece desmarcado; marque de novo só se quiser reenviar.</p>
+  {% if robos %}
+  <div class="card" style="margin:0 0 1rem;padding:1rem;border:1px solid rgba(248,113,113,0.35)">
+    <p style="margin:0 0 0.5rem"><strong>{{ robos }} cadastro(s) parecem de robô:</strong> nome de letras aleatórias,
+      sem espaço e sem celular. Normalmente usam o e-mail de outra pessoa, que nunca pediu a conta.</p>
+    <form action="{{ url_for('assinatura.desativar_robos_cadastro') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost" type="submit">Desativar os {{ robos }} cadastros de robô (não apaga nada)</button>
+    </form>
+  </div>
+  {% endif %}
   {% if linhas %}
   <form action="{{ url_for('assinatura.enviar_cadastros_incompletos') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -32,14 +43,15 @@
           <tr>
             <td data-label="Enviar">
               <input type="checkbox" name="usuario_id" value="{{ u.id }}" aria-label="Enviar para {{ u.nome }}"
-                     {% if x.problema %}disabled{% elif not x.enviado_em %}checked{% endif %}>
+                     {% if x.problema or x.robo %}disabled{% elif not x.enviado_em %}checked{% endif %}>
             </td>
             <td data-label="Nome"><strong>{{ u.nome }}</strong></td>
             <td data-label="E-mail"><code>{{ u.username }}</code></td>
             <td data-label="Celular">{{ x.telefone or '—' }}</td>
             <td data-label="Cadastro em">{{ u.criado_em.strftime('%d/%m/%Y %H:%M') if u.criado_em else '—' }}</td>
             <td data-label="Situação">
-              {% if x.problema %}<span class="badge despesa">Não enviar</span>
+              {% if x.robo %}<span class="badge despesa">Provável robô</span>
+              {% elif x.problema %}<span class="badge despesa">Não enviar</span>
                 <div class="muted" style="font-size:0.85rem;margin-top:0.25rem">{{ x.problema|capitalize }}</div>
               {% elif x.enviado_em %}<span class="badge pago">Já recebeu</span>
                 <div class="muted" style="font-size:0.85rem;margin-top:0.25rem">em {{ x.enviado_em.strftime('%d/%m/%Y %H:%M') }}</div>
