@@ -249,3 +249,110 @@ def agendar_varredura() -> None:
             return
         _ultima_varredura = agora_s
     threading.Thread(target=_varrer, args=(app,), daemon=True, name="lembrete-cadastro").start()
+
+
+# ------------------------------------------- envio manual (administrador)
+
+_EMAIL_RE = re.compile(r"^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$")
+_DOMINIOS_ERRADOS = {
+    "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "gmial.com": "gmail.com",
+    "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmal.com": "gmail.com", "gnail.com": "gmail.com",
+    "gmail.com.br": "gmail.com", "hotmail.co": "hotmail.com", "hotmail.con": "hotmail.com",
+    "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "hotmai.com": "hotmail.com",
+    "outlok.com": "outlook.com", "outlook.con": "outlook.com", "yahoo.con": "yahoo.com",
+    "yaho.com": "yahoo.com", "yahoo.com.b": "yahoo.com.br", "icloud.con": "icloud.com",
+}
+
+
+def avaliar_email(endereco: str | None) -> str | None:
+    """None se o e-mail parece correto; senão, o motivo para não enviar."""
+    e = (endereco or "").strip().lower()
+    if not _EMAIL_RE.match(e) or ".." in e:
+        return "endereço inválido"
+    dominio = e.rsplit("@", 1)[1]
+    if dominio in _DOMINIOS_ERRADOS:
+        return f"provável erro de digitação (seria {_DOMINIOS_ERRADOS[dominio]}?)"
+    if dominio.endswith(("exemplo.com", "example.com", "teste.com", "test.com")):
+        return "endereço de teste"
+    return None
+
+
+def _filtro_incompletos(consulta):
+    return consulta.filter(
+        Usuario.email_verificado.is_(False),
+        Usuario.ativo.is_(True),
+        Usuario.perfil != "admin",
+    )
+
+
+def cadastros_incompletos() -> list[dict]:
+    """Quem criou conta e não confirmou o e-mail, do mais recente ao mais antigo. Nunca quebra a página."""
+    try:
+        with db.session.begin_nested():
+            linhas = (
+                _filtro_incompletos(
+                    db.session.query(Usuario, CadastroInfo).outerjoin(
+                        CadastroInfo, CadastroInfo.usuario_id == Usuario.id
+                    )
+                )
+                .order_by(Usuario.criado_em.desc())
+                .all()
+            )
+    except SQLAlchemyError:
+        logger.exception("Falha ao listar cadastros incompletos")
+        return []
+    return [
+        {
+            "usuario": u,
+            "telefone": formatar_telefone(info.telefone) if info else "",
+            "enviado_em": info.lembrete_enviado_em if info else None,
+            "problema": avaliar_email(u.username),
+        }
+        for u, info in linhas
+    ]
+
+
+def _marcar_enviado(usuario_id: int, momento) -> None:
+    with db.session.begin_nested():
+        info = db.session.get(CadastroInfo, usuario_id)
+        if info is None:
+            db.session.add(CadastroInfo(usuario_id=usuario_id, lembrete_enviado_em=momento))
+        else:
+            info.lembrete_enviado_em = momento
+
+
+LIMITE_ENVIO_MANUAL = 25  # por clique, para a página responder rápido
+
+
+def enviar_ajuda_cadastro(ids) -> tuple[int, int]:
+    """Envia o e-mail de ajuda aos escolhidos pelo administrador.
+
+    Confere de novo cada pessoa no banco: só sai para quem ainda não confirmou
+    e tem e-mail correto. Devolve (enviados, que ficaram para o próximo clique).
+    """
+    from app.services.auth_email import gerar_codigo_verificacao
+    from app.services.email import enviar_email
+    from app.utils.tokens import gerar_token_verificacao
+
+    ids = {int(i) for i in ids or [] if str(i).strip().isdigit()}
+    if not ids:
+        return 0, 0
+    escolhidos = _filtro_incompletos(Usuario.query.filter(Usuario.id.in_(ids))).order_by(Usuario.id).all()
+    enviados = 0
+    for usuario in escolhidos[:LIMITE_ENVIO_MANUAL]:
+        if avaliar_email(usuario.username):
+            continue
+        try:
+            codigo = gerar_codigo_verificacao(usuario)
+            db.session.commit()
+            link = _url(f"/verificar-email/{gerar_token_verificacao(usuario.id)}")
+            assunto, texto, html = montar_lembrete(usuario, codigo, link)
+            if enviar_email(para=usuario.username, assunto=assunto, texto=texto, html=html):
+                _marcar_enviado(usuario.id, agora())
+                db.session.commit()
+                enviados += 1
+                logger.info("E-mail de ajuda ao cadastro enviado usuario_id=%s", usuario.id)
+        except Exception:
+            db.session.rollback()
+            logger.exception("Falha no e-mail de ajuda ao cadastro usuario_id=%s", usuario.id)
+    return enviados, max(0, len(escolhidos) - LIMITE_ENVIO_MANUAL)

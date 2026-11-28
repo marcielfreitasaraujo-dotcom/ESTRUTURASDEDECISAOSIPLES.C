@@ -476,3 +476,38 @@ def simular_pagamento_teste(cobranca_id):
         return jsonify({"ok": True, "status": "pago"})
     db.session.rollback()
     return jsonify({"erro": "cobrança inválida"}), 400
+
+
+@assinatura_bp.route("/assinatura/cadastros-incompletos")
+@login_required
+@admin_obrigatorio
+def cadastros_incompletos():
+    from app.services.cadastro import cadastros_incompletos as listar
+
+    linhas = listar()
+    return render_template(
+        "assinatura/cadastros_incompletos.html",
+        linhas=linhas,
+        corretos=sum(1 for x in linhas if not x["problema"]),
+        sem_envio=sum(1 for x in linhas if not x["problema"] and not x["enviado_em"]),
+    )
+
+
+@assinatura_bp.route("/assinatura/cadastros-incompletos/enviar", methods=["POST"])
+@login_required
+@admin_obrigatorio
+def enviar_cadastros_incompletos():
+    from app.services.cadastro import enviar_ajuda_cadastro
+
+    ids = request.form.getlist("usuario_id")
+    if not ids:
+        flash("Marque pelo menos uma pessoa para enviar o e-mail.", "info")
+        return redirect(url_for("assinatura.cadastros_incompletos"))
+    enviados, restantes = enviar_ajuda_cadastro(ids)
+    if enviados:
+        flash(f"E-mail de ajuda enviado para {enviados} pessoa(s).", "sucesso")
+    else:
+        flash("Nenhum e-mail saiu. Confira a lista e o log do servidor.", "erro")
+    if restantes:
+        flash(f"Faltam {restantes}: para não travar a página, o envio vai em partes. Clique em enviar de novo.", "info")
+    return redirect(url_for("assinatura.cadastros_incompletos"))

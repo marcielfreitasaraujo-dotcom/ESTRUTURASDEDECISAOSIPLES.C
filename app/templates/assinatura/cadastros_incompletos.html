@@ -1,0 +1,61 @@
+{% extends 'base_fx.html' %}
+{% block title %}Cadastros incompletos · Financeiro{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="kicker">Admin · Financeiro</p>
+    <h1>Cadastros incompletos</h1>
+    <p class="muted">Quem criou conta e ainda não confirmou o e-mail. Marque quem deve receber o e-mail
+      “Seu cadastro no FinUP ficou incompleto. Podemos ajudar?”, com link e código novos para concluir.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('assinatura.index') }}">Voltar ao Financeiro</a>
+</section>
+
+<article class="card">
+  <p>
+    <strong>{{ linhas|length }}</strong> cadastro(s) incompleto(s) ·
+    <strong>{{ corretos }}</strong> com e-mail correto ·
+    <strong>{{ sem_envio }}</strong> ainda sem o e-mail de ajuda.
+  </p>
+  <p class="muted" style="font-size:0.9rem">E-mails com erro de digitação ou inválidos ficam de fora: o envio iria se perder.
+    Quem já recebeu aparece desmarcado; marque de novo só se quiser reenviar.</p>
+  {% if linhas %}
+  <form action="{{ url_for('assinatura.enviar_cadastros_incompletos') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Enviar</th><th>Nome</th><th>E-mail</th><th>Celular</th><th>Cadastro em</th><th>Situação</th></tr>
+        </thead>
+        <tbody>
+          {% for x in linhas %}{% set u = x.usuario %}
+          <tr>
+            <td data-label="Enviar">
+              <input type="checkbox" name="usuario_id" value="{{ u.id }}" aria-label="Enviar para {{ u.nome }}"
+                     {% if x.problema %}disabled{% elif not x.enviado_em %}checked{% endif %}>
+            </td>
+            <td data-label="Nome"><strong>{{ u.nome }}</strong></td>
+            <td data-label="E-mail"><code>{{ u.username }}</code></td>
+            <td data-label="Celular">{{ x.telefone or '—' }}</td>
+            <td data-label="Cadastro em">{{ u.criado_em.strftime('%d/%m/%Y %H:%M') if u.criado_em else '—' }}</td>
+            <td data-label="Situação">
+              {% if x.problema %}<span class="badge despesa">Não enviar</span>
+                <div class="muted" style="font-size:0.85rem;margin-top:0.25rem">{{ x.problema|capitalize }}</div>
+              {% elif x.enviado_em %}<span class="badge pago">Já recebeu</span>
+                <div class="muted" style="font-size:0.85rem;margin-top:0.25rem">em {{ x.enviado_em.strftime('%d/%m/%Y %H:%M') }}</div>
+              {% else %}<span class="badge pendente">Ainda não recebeu</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:1rem">
+      <button class="btn btn-primary" type="submit">Enviar e-mail de ajuda aos marcados</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="muted">Nenhum cadastro incompleto no momento.</p>
+  {% endif %}
+</article>
+{% endblock %}
