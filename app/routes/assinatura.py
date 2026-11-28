@@ -488,9 +488,31 @@ def cadastros_incompletos():
     return render_template(
         "assinatura/cadastros_incompletos.html",
         linhas=linhas,
-        corretos=sum(1 for x in linhas if not x["problema"]),
-        sem_envio=sum(1 for x in linhas if not x["problema"] and not x["enviado_em"]),
+        corretos=sum(1 for x in linhas if not x["problema"] and not x["robo"]),
+        sem_envio=sum(1 for x in linhas if not x["problema"] and not x["robo"] and not x["enviado_em"]),
+        robos=sum(1 for x in linhas if x["robo"]),
     )
+
+
+@assinatura_bp.route("/assinatura/cadastros-incompletos/remover-robos", methods=["POST"])
+@login_required
+@admin_obrigatorio
+def remover_robos_cadastro():
+    from app.services.cadastro import remover_robos
+
+    confirmacao = (request.form.get("senha_confirmacao") or "").strip()
+    if not confirmacao or not current_user.verificar_senha(confirmacao):
+        flash("Senha incorreta. Remoção cancelada.", "erro")
+        return redirect(url_for("assinatura.cadastros_incompletos"))
+    try:
+        total = remover_robos()
+    except Exception:
+        db.session.rollback()
+        logging.getLogger(__name__).exception("Falha ao remover cadastros de robô")
+        flash("Não foi possível remover agora. Tente de novo.", "erro")
+        return redirect(url_for("assinatura.cadastros_incompletos"))
+    flash(f"{total} cadastro(s) de robô removido(s) permanentemente.", "sucesso")
+    return redirect(url_for("assinatura.cadastros_incompletos"))
 
 
 @assinatura_bp.route("/assinatura/cadastros-incompletos/enviar", methods=["POST"])

@@ -19,6 +19,10 @@
 
   <form method="post" class="entrada-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="{{ campo_inicio }}" value="{{ selo }}">
+    <div class="entrada-extra" aria-hidden="true">
+      <label>Não preencha este campo <input type="text" name="{{ campo_armadilha }}" tabindex="-1" autocomplete="off"></label>
+    </div>
     {{ campo('Nome', 'nome', icone_nome='nome', placeholder='Seu nome', autocomplete='name',
              extra='required autofocus maxlength="120"', valor=(form or {}).get('nome', '')) }}
     {{ campo('E-mail', 'username', tipo='email', icone_nome='email', placeholder='nome@email.com',

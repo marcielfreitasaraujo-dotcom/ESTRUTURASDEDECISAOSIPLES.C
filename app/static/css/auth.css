@@ -393,3 +393,6 @@
   background: var(--verde); color: #fff; text-decoration: none;
   box-shadow: 0 6px 16px rgba(16, 124, 114, 0.22);
 }
+
+/* Campo armadilha para robôs: fora da tela, invisível para pessoas */
+.entrada-extra { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }

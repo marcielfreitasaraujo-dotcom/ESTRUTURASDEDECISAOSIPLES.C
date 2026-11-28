@@ -10,6 +10,7 @@ from app.services.auth_email import (
 )
 from app.services.boas_vindas import marcar_tour_pendente
 from app.services.cadastro import normalizar_telefone, salvar_cadastro_info
+from app.services.antirrobo import CAMPO_ARMADILHA, CAMPO_INICIO, parece_robo, selo_inicio
 from app.services.email import limpar_outbox  # noqa: F401 — reexport útil em testes
 from app.services.seed import criar_membro_familia
 from app.utils.assinatura import (
@@ -107,6 +108,20 @@ def cadastro():
     plano = obter_plano_assinatura()
     erro = None
     if request.method == "POST":
+        ip = limite.ip_cliente()
+        motivo = parece_robo(request.form)
+        if motivo:
+            logger.warning("Cadastro recusado (%s) ip=%s", motivo, ip)
+            erro = "Não foi possível criar a conta. Confira os dados e tente de novo."
+            return render_template("auth/cadastro.html", erro=erro, plano=plano, form=request.form,
+                                   selo=selo_inicio(), campo_armadilha=CAMPO_ARMADILHA,
+                                   campo_inicio=CAMPO_INICIO), 400
+        if limite.bloqueado("cadastro-ip", ip):
+            logger.warning("Cadastro bloqueado por excesso ip=%s", ip)
+            erro = "Muitos cadastros seguidos deste endereço. Aguarde 15 minutos e tente de novo."
+            return render_template("auth/cadastro.html", erro=erro, plano=plano, form=request.form,
+                                   selo=selo_inicio(), campo_armadilha=CAMPO_ARMADILHA,
+                                   campo_inicio=CAMPO_INICIO), 429
         nome = (request.form.get("nome") or "").strip()
         username = (request.form.get("username") or "").strip().lower()
         senha = request.form.get("senha") or ""
@@ -131,6 +146,7 @@ def cadastro():
                     exigir_email=True,
                 )
                 db.session.commit()
+                limite.registrar_falha("cadastro-ip", ip)
                 salvar_cadastro_info(membro.id, telefone)
                 marcar_tour_pendente(membro.id)
                 try:
@@ -178,7 +194,8 @@ def cadastro():
                 db.session.rollback()
                 logger.exception("Falha no cadastro público")
                 erro = "Não foi possível criar a conta. Tente novamente."
-    return render_template("auth/cadastro.html", erro=erro, plano=plano, form=request.form)
+    return render_template("auth/cadastro.html", erro=erro, plano=plano, form=request.form, selo=selo_inicio(),
+                           campo_armadilha=CAMPO_ARMADILHA, campo_inicio=CAMPO_INICIO)
 
 
 @auth_bp.route("/verificar-email/<token>")

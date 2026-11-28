@@ -12,6 +12,7 @@ class TestConfig(Config):
     MAIL_SUPPRESS_SEND = True
     MAIL_SERVER = ""
     PAGAMENTO_MOCK = True
+    CADASTRO_TEMPO_MINIMO_S = 0
 
 
 @pytest.fixture()
