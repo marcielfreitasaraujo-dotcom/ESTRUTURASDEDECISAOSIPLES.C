@@ -340,15 +340,22 @@ def _marcar_enviado(usuario_id: int, momento) -> None:
             info.lembrete_enviado_em = momento
 
 
-def desativar_robos() -> int:
-    """Desativa (sem apagar) os cadastros incompletos com padrão de robô. Devolve quantos."""
-    contas = [x["usuario"] for x in cadastros_incompletos() if x["robo"]]
-    for u in contas:
-        u.ativo = False
-    db.session.commit()
-    if contas:
-        logger.warning("Cadastros de robô desativados: %s", [u.id for u in contas])
-    return len(contas)
+def remover_robos() -> int:
+    """Remove de vez os cadastros incompletos com padrão de robô (nunca confirmaram e-mail). Devolve quantos."""
+    from app.services.usuarios import remover_usuario_completo
+
+    removidos = []
+    for x in cadastros_incompletos():
+        u = x["usuario"]
+        if not x["robo"] or u.eh_admin or u.email_verificado:
+            continue
+        uid = u.id
+        remover_usuario_completo(u)
+        db.session.commit()
+        removidos.append(uid)
+    if removidos:
+        logger.warning("Cadastros de robô removidos: %s", removidos)
+    return len(removidos)
 
 
 LIMITE_ENVIO_MANUAL = 25  # por clique, para a página responder rápido

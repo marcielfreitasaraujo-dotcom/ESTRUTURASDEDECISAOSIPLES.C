@@ -24,9 +24,12 @@
   <div class="card" style="margin:0 0 1rem;padding:1rem;border:1px solid rgba(248,113,113,0.35)">
     <p style="margin:0 0 0.5rem"><strong>{{ robos }} cadastro(s) parecem de robô:</strong> nome de letras aleatórias,
       sem espaço e sem celular. Normalmente usam o e-mail de outra pessoa, que nunca pediu a conta.</p>
-    <form action="{{ url_for('assinatura.desativar_robos_cadastro') }}" method="post">
+    <form action="{{ url_for('assinatura.remover_robos_cadastro') }}" method="post" class="btn-row">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn btn-ghost" type="submit">Desativar os {{ robos }} cadastros de robô (não apaga nada)</button>
+      <label style="flex:1 1 220px">Sua senha de administrador, para confirmar
+        <input class="fx-input" type="password" name="senha_confirmacao" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-ghost" type="submit">Remover os {{ robos }} cadastros de robô (não dá para desfazer)</button>
     </form>
   </div>
   {% endif %}

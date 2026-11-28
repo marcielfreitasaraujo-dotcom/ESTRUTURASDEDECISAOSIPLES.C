@@ -494,20 +494,24 @@ def cadastros_incompletos():
     )
 
 
-@assinatura_bp.route("/assinatura/cadastros-incompletos/desativar-robos", methods=["POST"])
+@assinatura_bp.route("/assinatura/cadastros-incompletos/remover-robos", methods=["POST"])
 @login_required
 @admin_obrigatorio
-def desativar_robos_cadastro():
-    from app.services.cadastro import desativar_robos
+def remover_robos_cadastro():
+    from app.services.cadastro import remover_robos
 
+    confirmacao = (request.form.get("senha_confirmacao") or "").strip()
+    if not confirmacao or not current_user.verificar_senha(confirmacao):
+        flash("Senha incorreta. Remoção cancelada.", "erro")
+        return redirect(url_for("assinatura.cadastros_incompletos"))
     try:
-        total = desativar_robos()
+        total = remover_robos()
     except Exception:
         db.session.rollback()
-        logging.getLogger(__name__).exception("Falha ao desativar cadastros de robô")
-        flash("Não foi possível desativar agora. Tente de novo.", "erro")
+        logging.getLogger(__name__).exception("Falha ao remover cadastros de robô")
+        flash("Não foi possível remover agora. Tente de novo.", "erro")
         return redirect(url_for("assinatura.cadastros_incompletos"))
-    flash(f"{total} cadastro(s) de robô desativado(s). Nada foi apagado.", "sucesso")
+    flash(f"{total} cadastro(s) de robô removido(s) permanentemente.", "sucesso")
     return redirect(url_for("assinatura.cadastros_incompletos"))
 
 
