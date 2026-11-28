@@ -1,12 +1,14 @@
 import logging
 
-from flask import Blueprint, abort, flash, make_response, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, make_response, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.models import FotoPerfil, Usuario
 from app.services.backup import criar_backup
+from app.services.boas_vindas import CHAVE_ADIADO, concluir_tour, salvar_telefone, telefone_atual
+from app.services.cadastro import formatar_telefone, normalizar_telefone
 from app.services.foto_perfil import remover_foto, salvar_foto
 from app.services.seed import criar_membro_familia, inserir_dados_demo, zerar_dados_financeiros
 from app.utils.decorators import admin_obrigatorio
@@ -22,7 +24,8 @@ def index():
     membros = []
     if current_user.eh_admin:
         membros = Usuario.query.order_by(Usuario.perfil.desc(), Usuario.nome).all()
-    return render_template("configuracoes/index.html", membros=membros)
+    telefone = formatar_telefone(telefone_atual(current_user.id))
+    return render_template("configuracoes/index.html", membros=membros, telefone=telefone)
 
 
 @configuracoes_bp.route("/configuracoes/perfil", methods=["POST"])
@@ -36,6 +39,50 @@ def perfil():
     db.session.commit()
     flash("Perfil atualizado.", "sucesso")
     return redirect(url_for("configuracoes.index"))
+
+
+def _voltar():
+    destino = request.form.get("next") or ""
+    if not destino.startswith("/") or destino.startswith("//") or "\\" in destino:
+        destino = url_for("configuracoes.index")
+    return redirect(destino)
+
+
+@configuracoes_bp.route("/configuracoes/telefone", methods=["POST"])
+@login_required
+def telefone():
+    try:
+        digitos = normalizar_telefone(request.form.get("telefone"))
+    except ValueError as exc:
+        flash(str(exc), "erro")
+        return _voltar()
+    try:
+        salvar_telefone(current_user.id, digitos)
+    except SQLAlchemyError:
+        db.session.rollback()
+        logger.exception("Falha ao salvar telefone")
+        flash("Não foi possível salvar o celular agora. Tente de novo.", "erro")
+        return _voltar()
+    flash("Celular salvo. Obrigado!", "sucesso")
+    return _voltar()
+
+
+@configuracoes_bp.route("/configuracoes/telefone/adiar", methods=["POST"])
+@login_required
+def telefone_adiar():
+    session[CHAVE_ADIADO] = True
+    return _voltar()
+
+
+@configuracoes_bp.route("/boas-vindas/concluir", methods=["POST"])
+@login_required
+def tour_concluir():
+    try:
+        concluir_tour(current_user.id)
+    except SQLAlchemyError:
+        db.session.rollback()
+        logger.exception("Falha ao concluir passo a passo")
+    return "", 204
 
 
 @configuracoes_bp.route("/configuracoes/foto", methods=["POST"])

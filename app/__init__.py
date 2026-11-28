@@ -334,12 +334,16 @@ def create_app(config_class=None) -> Flask:
         qtd_atrasadas = 0
         titulos_atrasados = []
         foto_perfil_versao = None
+        boas_vindas = None
         if current_user.is_authenticated:
             from app.services.vencimentos import query_atrasadas
             from app.services.foto_perfil import versao_foto
             from app.utils.casa import id_casa
 
             foto_perfil_versao = versao_foto(current_user.id)
+            from app.services.boas_vindas import estado as estado_boas_vindas
+
+            boas_vindas = estado_boas_vindas(current_user)
             uid = id_casa()
             contas = (
                 Conta.query.filter_by(usuario_id=uid, ativo=True)
@@ -356,6 +360,7 @@ def create_app(config_class=None) -> Flask:
             "formas_pagamento": FORMAS_PAGAMENTO,
             "hoje": date.today(),
             "foto_perfil_versao": foto_perfil_versao,
+            "boas_vindas": boas_vindas,
             "qtd_atrasadas": qtd_atrasadas,
             "titulos_atrasados": titulos_atrasados,
         }

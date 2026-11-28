@@ -1071,3 +1071,39 @@ code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 6px
 }
 .foto-editor__acoes { flex: 1 1 220px; min-width: 0; display: grid; gap: 0.5rem; }
 .foto-editor__acoes input[type="file"] { max-width: 100%; }
+
+/* Conclua seu cadastro (celular de quem já tinha conta) */
+.concluir-cadastro {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
+  margin-bottom: 1.25rem; padding: 1rem 1.25rem;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+.concluir-cadastro__texto { flex: 1 1 260px; min-width: 0; }
+.concluir-cadastro__texto h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.concluir-cadastro__texto p { margin: 0; color: var(--fx-text-2, var(--muted)); font-size: 0.9rem; }
+.concluir-cadastro__form { display: flex; gap: 0.5rem; flex: 1 1 280px; min-width: 0; }
+.concluir-cadastro__form .fx-input { flex: 1; min-width: 0; }
+.concluir-cadastro__adiar { margin: 0; }
+
+/* Passo a passo do primeiro acesso */
+.tour { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1rem; }
+.tour[hidden] { display: none; }
+.tour__fundo { position: absolute; inset: 0; background: rgba(2, 11, 22, 0.72); }
+.tour__card {
+  position: relative; z-index: 1; width: min(420px, 100%);
+  background: var(--fx-surface, #0d2236); color: var(--fx-text, #e6edf5);
+  border: 1px solid var(--fx-border, #1f3a52); border-radius: 16px;
+  padding: 1.4rem 1.4rem 1.2rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.tour__passo { margin: 0 0 0.35rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fx-text-3, #8a98a9); }
+.tour__titulo { margin: 0 0 0.5rem; font-size: 1.25rem; color: var(--fx-text-strong, #fff); }
+.tour__texto { margin: 0 0 1.2rem; line-height: 1.55; color: var(--fx-text-2, #c3cfdc); }
+.tour__acoes { display: flex; justify-content: space-between; gap: 0.75rem; }
+.tour__acoes [data-tour-proximo] { margin-left: auto; min-width: 120px; justify-content: center; }
+.tour__foco {
+  position: fixed; z-index: 0; pointer-events: none; border-radius: 12px;
+  outline: 3px solid #2dd4bf; outline-offset: 0;
+  box-shadow: 0 0 0 9999px rgba(2, 11, 22, 0.72);
+  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+.tour__foco[hidden], .tour__fundo[hidden] { display: none; }
