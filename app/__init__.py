@@ -241,6 +241,17 @@ def create_app(config_class=None) -> Flask:
         return resp
 
     @app.before_request
+    def lembrete_cadastro_incompleto():
+        if request.endpoint in (None, "static", "saude"):
+            return
+        try:
+            from app.services.cadastro import agendar_varredura
+
+            agendar_varredura()
+        except Exception:
+            logger.exception("Falha ao agendar lembretes de cadastro")
+
+    @app.before_request
     def gerar_recorrentes_do_usuario():
         if not current_user.is_authenticated:
             return

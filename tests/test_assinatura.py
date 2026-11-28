@@ -310,6 +310,7 @@ def test_cadastro_publico_cria_conta_bloqueada(client, app):
             "username": "novo_cli@exemplo.com",
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
         follow_redirects=False,
     )

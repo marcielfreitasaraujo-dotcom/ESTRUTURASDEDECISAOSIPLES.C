@@ -39,7 +39,7 @@ def opcoes_engine(url: str) -> dict:
 
 # Versão do FinUP: suba a cada atualização publicada (aparece no selo
 # "Sistema AraujoIA" e em /api/saude, para conferir o que está no ar).
-VERSAO_SISTEMA = "2026.11.26"
+VERSAO_SISTEMA = "2026.11.28"
 
 
 class Config:
@@ -122,6 +122,8 @@ class Config:
     KIWIFY_TOKEN = os.environ.get("KIWIFY_TOKEN", "").strip()
     KIWIFY_CHECKOUT_URL = os.environ.get("KIWIFY_CHECKOUT_URL", "").strip()
     KIWIFY_PRODUCT_ID = os.environ.get("KIWIFY_PRODUCT_ID", "").strip()
+    # E-mail "cadastro incompleto" 2h depois para quem não confirmou o e-mail
+    LEMBRETE_CADASTRO_ATIVO = _bool_env("LEMBRETE_CADASTRO_ATIVO", True)
 
     @staticmethod
     def init_app(app) -> None:

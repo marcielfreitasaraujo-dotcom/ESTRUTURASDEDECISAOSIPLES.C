@@ -1,5 +1,6 @@
 from app.models.usuario import Usuario, agora
 from app.models.foto_perfil import FotoPerfil
+from app.models.cadastro_info import CadastroInfo
 from app.models.conta import Conta, TIPOS_CONTA
 from app.models.categoria import Categoria, TIPOS_CATEGORIA
 from app.models.movimentacao import Movimentacao, TIPOS_MOVIMENTACAO, FORMAS_PAGAMENTO
@@ -16,6 +17,7 @@ __all__ = [
     "Usuario",
     "agora",
     "FotoPerfil",
+    "CadastroInfo",
     "Conta",
     "TIPOS_CONTA",
     "Categoria",

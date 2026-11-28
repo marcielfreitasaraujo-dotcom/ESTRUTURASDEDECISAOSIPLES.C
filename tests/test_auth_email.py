@@ -18,6 +18,7 @@ def test_cadastro_exige_email_e_envia_verificacao(client, app):
             "username": "maria@exemplo.com",
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
         follow_redirects=False,
     )
@@ -48,6 +49,7 @@ def test_verificar_email_libera_acesso(client, app):
             "username": "joao@exemplo.com",
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
     )
     with app.app_context():
@@ -72,6 +74,7 @@ def test_confirmar_com_codigo_de_verificacao(client, app):
             "username": "codigo@exemplo.com",
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
         follow_redirects=True,
     )
@@ -154,6 +157,7 @@ def test_cadastro_rejeita_usuario_sem_email(client):
             "username": "sememail",
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
         follow_redirects=True,
     )
