@@ -179,6 +179,12 @@
 </article>
 
 <article class="card" style="margin-top:1rem">
+  <header class="card-head"><h2>Cadastros incompletos</h2></header>
+  <p class="muted">Veja quem criou conta e não confirmou o e-mail, e envie a essas pessoas o e-mail de ajuda para concluir o cadastro.</p>
+  <a class="btn btn-ghost" href="{{ url_for('assinatura.cadastros_incompletos') }}">Ver cadastros incompletos</a>
+</article>
+
+<article class="card" style="margin-top:1rem">
   <header class="card-head"><h2>Usuários e vencimentos</h2></header>
   <p class="muted">Marque como pago para liberar até a data de vencimento. Quem vencer fica bloqueado automaticamente.</p>
   <div class="table-wrap">
