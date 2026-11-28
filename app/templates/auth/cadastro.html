@@ -20,9 +20,11 @@
   <form method="post" class="entrada-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ campo('Nome', 'nome', icone_nome='nome', placeholder='Seu nome', autocomplete='name',
-             extra='required autofocus maxlength="120"') }}
+             extra='required autofocus maxlength="120"', valor=(form or {}).get('nome', '')) }}
     {{ campo('E-mail', 'username', tipo='email', icone_nome='email', placeholder='nome@email.com',
-             autocomplete='email', extra='required maxlength="190"') }}
+             autocomplete='email', extra='required maxlength="190"', valor=(form or {}).get('username', '')) }}
+    {{ campo('Celular com DDD', 'telefone', tipo='tel', icone_nome='telefone', placeholder='(99) 99999-9999',
+             autocomplete='tel-national', extra='required inputmode="tel" maxlength="20"', valor=(form or {}).get('telefone', '')) }}
     {{ campo_senha('Senha', 'senha', 'campo-senha-cadastro', autocomplete='new-password', extra='minlength="6"') }}
     {{ campo_senha('Confirmar senha', 'senha2', 'campo-senha-cadastro-2', autocomplete='new-password', extra='minlength="6"') }}
     <p class="entrada-nota entrada-nota-esq">Mínimo de 6 caracteres. Depois enviamos um código para confirmar seu e-mail.</p>

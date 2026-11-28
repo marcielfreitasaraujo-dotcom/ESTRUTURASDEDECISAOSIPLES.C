@@ -102,6 +102,7 @@ def test_compra_sem_conta_fica_pendente_e_libera_no_cadastro(client, app):
             "username": email,
             "senha": "senha123",
             "senha2": "senha123",
+            "telefone": "(99) 99167-0000",
         },
         follow_redirects=False,
     )

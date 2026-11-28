@@ -137,7 +137,7 @@ def test_compra_sem_conta_fica_guardada_e_libera_ao_confirmar_email(client, app)
     email = "novo.kiwify@email.com"
     assert _post(client, _payload(email=email, pedido="KW-N")).get_json()["acao"] == "pendente"
 
-    client.post("/cadastro", data={"nome": "Novo", "username": email, "senha": "senha123", "senha2": "senha123"})
+    client.post("/cadastro", data={"nome": "Novo", "username": email, "senha": "senha123", "senha2": "senha123", "telefone": "99991670000"})
     with app.app_context():
         u = Usuario.query.filter_by(username=email).one()
         assert KiwifyPedido.query.filter_by(pedido_id="KW-N").one().status == STATUS_PENDENTE

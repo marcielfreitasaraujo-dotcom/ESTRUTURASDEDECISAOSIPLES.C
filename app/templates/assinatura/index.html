@@ -201,7 +201,7 @@
               {% if not m.ativo %}<span class="badge">inativo</span>{% endif %}
               <div class="muted" style="font-size:0.85rem">{{ m.perfil }}</div>
             </td>
-            <td data-label="Usuário"><code>{{ m.username }}</code></td>
+            <td data-label="Usuário"><code>{{ m.username }}</code>{% if telefones and telefones.get(m.id) %}<div class="muted" style="font-size:0.85rem">{{ telefones.get(m.id) }}</div>{% endif %}</td>
             <td data-label="Status">
               {% if st == 'admin' %}
                 <span class="badge pago">Admin · sempre liberado</span>

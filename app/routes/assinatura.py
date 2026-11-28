@@ -244,6 +244,7 @@ def iniciar_teste_gratis():
 @login_required
 @admin_obrigatorio
 def index():
+    from app.services.cadastro import telefones_por_usuario
     from app.services.hotmart import checkout_url, hottok_configurado, produto_id_configurado
 
     sincronizar_vencimentos()
@@ -253,6 +254,7 @@ def index():
     return render_template(
         "assinatura/index.html",
         membros=membros,
+        telefones=telefones_por_usuario(),
         bloqueio_ativo=bloqueio_assinatura_ativo(),
         resumo=resumo,
         plano=resumo["plano"],

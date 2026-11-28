@@ -8,6 +8,7 @@ from app.services.auth_email import (
     enviar_verificacao,
     usuario_precisa_verificar_email,
 )
+from app.services.cadastro import normalizar_telefone, salvar_cadastro_info
 from app.services.email import limpar_outbox  # noqa: F401 — reexport útil em testes
 from app.services.seed import criar_membro_familia
 from app.utils.assinatura import (
@@ -109,9 +110,14 @@ def cadastro():
         username = (request.form.get("username") or "").strip().lower()
         senha = request.form.get("senha") or ""
         senha2 = request.form.get("senha2") or ""
-        if senha != senha2:
+        telefone = None
+        try:
+            telefone = normalizar_telefone(request.form.get("telefone"))
+        except ValueError as exc:
+            erro = str(exc)
+        if not erro and senha != senha2:
             erro = "As senhas não conferem."
-        else:
+        if not erro:
             try:
                 membro = criar_membro_familia(
                     nome,
@@ -124,6 +130,7 @@ def cadastro():
                     exigir_email=True,
                 )
                 db.session.commit()
+                salvar_cadastro_info(membro.id, telefone)
                 try:
                     from app.services.hotmart import aplicar_pedidos_pendentes
 
@@ -169,7 +176,7 @@ def cadastro():
                 db.session.rollback()
                 logger.exception("Falha no cadastro público")
                 erro = "Não foi possível criar a conta. Tente novamente."
-    return render_template("auth/cadastro.html", erro=erro, plano=plano)
+    return render_template("auth/cadastro.html", erro=erro, plano=plano, form=request.form)
 
 
 @auth_bp.route("/verificar-email/<token>")
