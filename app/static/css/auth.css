@@ -376,3 +376,20 @@
 @media (prefers-reduced-motion: reduce) {
   .entrada * { transition: none !important; }
 }
+
+/* "Criar conta" em destaque na tela de login */
+.entrada .btn-criar-conta {
+  display: flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 50px; border-radius: 10px;
+  background: #fff; color: var(--verde); border: 2px solid var(--verde);
+  font-size: 0.98rem; font-weight: 700; text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.entrada .btn-criar-conta svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.entrada .btn-criar-conta:hover, .entrada .btn-criar-conta:focus-visible {
+  background: var(--verde); color: #fff; text-decoration: none;
+  box-shadow: 0 6px 16px rgba(16, 124, 114, 0.22);
+}

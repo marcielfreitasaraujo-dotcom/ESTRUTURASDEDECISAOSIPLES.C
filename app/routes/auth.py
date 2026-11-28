@@ -8,6 +8,7 @@ from app.services.auth_email import (
     enviar_verificacao,
     usuario_precisa_verificar_email,
 )
+from app.services.boas_vindas import marcar_tour_pendente
 from app.services.cadastro import normalizar_telefone, salvar_cadastro_info
 from app.services.email import limpar_outbox  # noqa: F401 — reexport útil em testes
 from app.services.seed import criar_membro_familia
@@ -131,6 +132,7 @@ def cadastro():
                 )
                 db.session.commit()
                 salvar_cadastro_info(membro.id, telefone)
+                marcar_tour_pendente(membro.id)
                 try:
                     from app.services.hotmart import aplicar_pedidos_pendentes
 

@@ -37,6 +37,14 @@
       <p class="muted">Usuário: <code>{{ current_user.username }}</code> · perfil {{ current_user.perfil }}</p>
       <button class="btn btn-primary" type="submit">Salvar nome</button>
     </form>
+    <form action="{{ url_for('configuracoes.telefone') }}" method="post" class="stack" style="margin-top:1rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Celular com DDD
+        <input type="tel" name="telefone" value="{{ telefone }}" placeholder="(99) 99999-9999" inputmode="tel"
+               autocomplete="tel-national" maxlength="20" required>
+      </label>
+      <button class="btn btn-primary" type="submit">Salvar celular</button>
+    </form>
   </article>
 
   <article class="card">

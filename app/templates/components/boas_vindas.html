@@ -1,0 +1,37 @@
+{# Pedido de celular (quem já tinha conta) e passo a passo do primeiro acesso #}
+{% if boas_vindas and boas_vindas.pedir_telefone and request.endpoint == 'dashboard.index' %}
+<section class="fx-card concluir-cadastro" aria-labelledby="concluir-cadastro-titulo">
+  <div class="concluir-cadastro__texto">
+    <h2 id="concluir-cadastro-titulo">Conclua seu cadastro</h2>
+    <p>Informe seu celular com DDD. Ele ajuda nosso suporte a falar com você se precisar.</p>
+  </div>
+  <form class="concluir-cadastro__form" action="{{ url_for('configuracoes.telefone') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <input class="fx-input" type="tel" name="telefone" placeholder="(99) 99999-9999" inputmode="tel"
+           autocomplete="tel-national" maxlength="20" required aria-label="Celular com DDD">
+    <button class="fx-btn fx-btn--primary" type="submit">Salvar</button>
+  </form>
+  <form action="{{ url_for('configuracoes.telefone_adiar') }}" method="post" class="concluir-cadastro__adiar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <button class="fx-btn fx-btn--ghost fx-btn--sm" type="submit">Agora não</button>
+  </form>
+</section>
+{% endif %}
+
+{% if boas_vindas and boas_vindas.tour %}
+<div class="tour" id="tour-inicial" data-concluir="{{ url_for('configuracoes.tour_concluir') }}" hidden>
+  <div class="tour__fundo"></div>
+  <div class="tour__card" role="dialog" aria-modal="true" aria-labelledby="tour-titulo" aria-describedby="tour-texto">
+    <p class="tour__passo" id="tour-passo"></p>
+    <h2 class="tour__titulo" id="tour-titulo"></h2>
+    <p class="tour__texto" id="tour-texto"></p>
+    <div class="tour__acoes">
+      <button class="fx-btn fx-btn--ghost" type="button" data-tour-pular>Pular</button>
+      <button class="fx-btn fx-btn--primary" type="button" data-tour-proximo>Próximo</button>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/tour.js') }}"></script>
+{% endif %}
