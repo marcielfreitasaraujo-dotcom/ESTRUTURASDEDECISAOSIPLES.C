@@ -250,6 +250,12 @@ def create_app(config_class=None) -> Flask:
             agendar_varredura()
         except Exception:
             logger.exception("Falha ao agendar lembretes de cadastro")
+        try:
+            from app.services.avisos import agendar_avisos
+
+            agendar_avisos()
+        except Exception:
+            logger.exception("Falha ao agendar avisos por e-mail")
 
     @app.before_request
     def gerar_recorrentes_do_usuario():

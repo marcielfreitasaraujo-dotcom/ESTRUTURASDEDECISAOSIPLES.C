@@ -39,7 +39,7 @@ def opcoes_engine(url: str) -> dict:
 
 # Versão do FinUP: suba a cada atualização publicada (aparece no selo
 # "Sistema AraujoIA" e em /api/saude, para conferir o que está no ar).
-VERSAO_SISTEMA = "2026.11.28.4"
+VERSAO_SISTEMA = "2026.12.20.1"
 
 
 class Config:
@@ -124,6 +124,8 @@ class Config:
     KIWIFY_PRODUCT_ID = os.environ.get("KIWIFY_PRODUCT_ID", "").strip()
     # E-mail "cadastro incompleto" 2h depois para quem não confirmou o e-mail
     LEMBRETE_CADASTRO_ATIVO = _bool_env("LEMBRETE_CADASTRO_ATIVO", True)
+    # E-mails automáticos de aviso (fim do teste grátis). false desliga sem tirar do ar.
+    AVISOS_EMAIL_ATIVOS = _bool_env("AVISOS_EMAIL_ATIVOS", True)
     # Proteção contra robôs no cadastro: segundos mínimos entre abrir e enviar o formulário.
     CADASTRO_TEMPO_MINIMO_S = int(os.environ.get("CADASTRO_TEMPO_MINIMO_S", "3") or 0)
 
