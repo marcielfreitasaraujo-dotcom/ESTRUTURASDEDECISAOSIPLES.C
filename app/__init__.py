@@ -336,6 +336,12 @@ def create_app(config_class=None) -> Flask:
         return redirect(url_for("assinatura.bloqueado"))
 
     @app.context_processor
+    def inject_app_android():
+        from app.utils.app_android import em_app_android
+
+        return {"em_app_android": em_app_android()}
+
+    @app.context_processor
     def inject_globals():
         from app.models import Categoria, Conta, FORMAS_PAGAMENTO
         from datetime import date

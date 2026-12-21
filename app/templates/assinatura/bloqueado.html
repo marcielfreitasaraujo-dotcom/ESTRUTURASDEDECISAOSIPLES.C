@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
+  <script src="{{ url_for('static', filename='js/app-android.js') }}"></script>
   <script>
     (function () {
       var CHAVE = "finup_sessao_navegador";
@@ -95,12 +96,17 @@
     <div class="brand brand-lg brand-lockup">
       <img class="brand-logo brand-logo-full" src="{{ url_for('static', filename='img/logo-full.png') }}" alt="FinUP" width="220" height="220">
     </div>
-    <h1>Escolha como começar</h1>
+    <h1>{{ 'Acesso ao FinUP' if em_app_android and not pode_teste else 'Escolha como começar' }}</h1>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}
         <div class="flash flash-{{ cat }}">{{ msg }}</div>
       {% endfor %}
     {% endwith %}
+    {% if em_app_android %}
+    <p class="muted">
+      Olá, <strong>{{ current_user.nome }}</strong>.{% if pode_teste %} Sua conta está pronta — comece pelo <strong>teste grátis</strong>.{% endif %}
+    </p>
+    {% else %}
     <p class="muted">
       Olá, <strong>{{ current_user.nome }}</strong>. Sua conta está pronta — agora escolha o
       <strong>teste grátis</strong> ou faça o <strong>pagamento</strong> para liberar o FinUP.
@@ -110,6 +116,7 @@
       <strong>{{ plano.valor | moeda }}</strong>
       a cada {{ plano.dias }} dias.
     </p>
+    {% endif %}
     {% if current_user.assinatura_vence_em and status in ['vencida', 'bloqueada'] %}
       <p class="muted">
         Último vencimento:
@@ -133,15 +140,23 @@
             </button>
           </form>
         </article>
-        {% if pagamento_cfg.disponivel or plano.instrucoes %}
+        {% if (pagamento_cfg.disponivel or plano.instrucoes) and not em_app_android %}
           <div class="assinatura-divisor">ou pague agora</div>
         {% endif %}
-      {% elif current_user.teste_gratis_usado %}
+      {% elif current_user.teste_gratis_usado and not em_app_android %}
         <p class="muted" style="margin:0">
           Você já usou o teste grátis. Para continuar, faça o pagamento do plano abaixo.
         </p>
       {% endif %}
 
+      {% if em_app_android %}
+        {% if not pode_teste %}
+        <article class="assinatura-card">
+          <h2>Seu acesso não está ativo</h2>
+          <p class="muted">Não é possível assinar pelo app. Quando seu acesso estiver ativo, é só entrar de novo.</p>
+        </article>
+        {% endif %}
+      {% else %}
       {% if pagamento_cfg.disponivel %}
         <article class="assinatura-card">
           <h2>Pagar assinatura</h2>
@@ -232,9 +247,10 @@
           </p>
         </article>
       {% endif %}
+      {% endif %}
     </div>
 
-    {% if plano.instrucoes and pagamento_cfg.disponivel %}
+    {% if plano.instrucoes and pagamento_cfg.disponivel and not em_app_android %}
       <p class="muted" style="white-space:pre-wrap;margin-top:1rem">{{ plano.instrucoes }}</p>
     {% endif %}
 

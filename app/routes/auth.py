@@ -88,7 +88,9 @@ def login():
             session.permanent = False
             logger.info("Login ok usuario=%s", username)
             destino = _destino_pos_login(usuario, request.args.get("next"))
-            if destino == url_for("assinatura.bloqueado"):
+            from app.utils.app_android import em_app_android
+
+            if destino == url_for("assinatura.bloqueado") and not em_app_android():
                 flash(
                     "Conta encontrada! Falta pagar a assinatura — use o PIX abaixo para liberar o acesso.",
                     "info",

@@ -60,7 +60,9 @@ def bloqueado():
     plano = obter_plano_assinatura()
     pix = None
     pagamento_cfg = config_pagamento_frontend()
-    if pagamento_automatico_disponivel():
+    from app.utils.app_android import em_app_android
+
+    if pagamento_automatico_disponivel() and not em_app_android():
         try:
             pix = obter_cobranca_pix(current_user)
             db.session.commit()
