@@ -278,6 +278,7 @@ def create_app(config_class=None) -> Flask:
             "web_manifest",
             "service_worker",
             "assetlinks",
+            "configuracoes.desligar_avisos",
         ):
             return
         from datetime import date

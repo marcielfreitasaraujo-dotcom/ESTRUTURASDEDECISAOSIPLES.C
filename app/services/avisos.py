@@ -1,4 +1,4 @@
-"""Avisos automáticos por e-mail: fim do teste grátis.
+"""Avisos automáticos por e-mail: fim do teste grátis e vencimentos do dia.
 
 Roda em segundo plano, no máximo a cada 10 minutos por processo, puxado pelas
 requisições (mesmo padrão do lembrete de cadastro). Cada aviso é registrado em
@@ -235,3 +235,175 @@ def agendar_avisos() -> None:
             return
         _ultima = agora_s
     threading.Thread(target=_varrer, args=(app,), daemon=True, name="avisos-email").start()
+
+
+# ------------------------------------------------------- vencimentos do dia
+
+VENCIMENTOS_DIA = "vencimentos_dia"
+FUSO_BRASILIA = timedelta(hours=-3)  # sem horário de verão desde 2019
+HORA_ENVIO = 7  # a partir das 7h (Brasília)
+
+
+def hoje_brasilia(momento=None):
+    return ((momento or agora()) + FUSO_BRASILIA).date()
+
+
+def recebe_vencimentos(usuario_id: int) -> bool:
+    from app.models import PreferenciaAviso
+
+    try:
+        with db.session.begin_nested():
+            pref = db.session.get(PreferenciaAviso, usuario_id)
+        return pref is None or bool(pref.vencimentos_email)
+    except Exception:
+        logger.exception("Falha ao ler preferência de aviso usuario_id=%s", usuario_id)
+        return True
+
+
+def definir_recebe_vencimentos(usuario_id: int, recebe: bool) -> None:
+    from app.models import PreferenciaAviso
+
+    pref = db.session.get(PreferenciaAviso, usuario_id)
+    if pref is None:
+        db.session.add(PreferenciaAviso(usuario_id=usuario_id, vencimentos_email=recebe))
+    else:
+        pref.vencimentos_email = recebe
+    db.session.commit()
+
+
+def _token_desligar(usuario_id: int) -> str:
+    from itsdangerous import URLSafeSerializer
+
+    return URLSafeSerializer(current_app.config["SECRET_KEY"], salt="finup-avisos-desligar").dumps(int(usuario_id))
+
+
+def ler_token_desligar(token: str) -> int | None:
+    from itsdangerous import BadSignature, URLSafeSerializer
+
+    try:
+        return int(URLSafeSerializer(current_app.config["SECRET_KEY"], salt="finup-avisos-desligar").loads(token))
+    except (BadSignature, TypeError, ValueError):
+        return None
+
+
+def _titulos_em_aberto(usuario_id: int):
+    from app.models import ContaPagar
+
+    return ContaPagar.query.filter(
+        ContaPagar.usuario_id == usuario_id,
+        ContaPagar.ativo.is_(True),
+        ContaPagar.data_pagamento.is_(None),
+        ContaPagar.status.notin_(("pago", "recebido")),
+    )
+
+
+def montar_aviso_vencimentos(usuario: Usuario, hoje) -> tuple[str, str, str] | None:
+    """E-mail do dia. None quando não há nada vencendo hoje ou amanhã."""
+    from app.models import ContaPagar
+    from app.services.cadastro import _url
+    from app.utils.formatters import formatar_moeda
+
+    amanha = hoje + timedelta(days=1)
+    proximos = (
+        _titulos_em_aberto(usuario.id)
+        .filter(ContaPagar.vencimento.in_((hoje, amanha)))
+        .order_by(ContaPagar.vencimento, ContaPagar.tipo, ContaPagar.descricao)
+        .all()
+    )
+    if not proximos:
+        return None
+    atrasados = _titulos_em_aberto(usuario.id).filter(
+        ContaPagar.vencimento < hoje, ContaPagar.tipo == "pagar"
+    ).all()
+
+    def linha(t):
+        acao = "receber" if t.tipo == "receber" else "pagar"
+        return f"{t.descricao} ({acao}): {formatar_moeda(t.valor)}"
+
+    grupos = [
+        ("Vence hoje", [t for t in proximos if t.vencimento == hoje]),
+        ("Vence amanhã", [t for t in proximos if t.vencimento == amanha]),
+    ]
+    qtd_hoje = len(grupos[0][1])
+    if qtd_hoje:
+        assunto = f"FinUP: {qtd_hoje} conta(s) vence(m) hoje"
+    else:
+        assunto = f"FinUP: {len(grupos[1][1])} conta(s) vence(m) amanhã"
+    link = _url("/vencimentos")
+    desligar = _url(f"/avisos/desligar/{_token_desligar(usuario.id)}")
+    saudacao = _primeiro_nome(usuario)
+
+    texto = [saudacao, "", "Este é o seu lembrete de vencimentos do FinUP.", ""]
+    html_grupos = []
+    for titulo, itens in grupos:
+        if not itens:
+            continue
+        texto += [f"{titulo}:", *[f"- {linha(t)}" for t in itens], ""]
+        lis = "".join(f"<li>{escape(linha(t))}</li>" for t in itens)
+        html_grupos.append(f"<strong>{titulo}:</strong><ul style='margin:6px 0 0'>{lis}</ul>")
+    if atrasados:
+        total = sum((t.valor for t in atrasados), start=type(atrasados[0].valor)(0))
+        aviso_atraso = f"Você também tem {len(atrasados)} conta(s) a pagar em atraso, somando {formatar_moeda(total)}."
+        texto += [aviso_atraso, ""]
+        html_grupos.append(escape(aviso_atraso))
+    texto += [
+        f"Ver e marcar como pago: {link}",
+        "",
+        "Equipe FinUP",
+        "",
+        f"Não quer mais receber este lembrete? {desligar}",
+    ]
+    html = _html(
+        [escape(saudacao), "Este é o seu lembrete de vencimentos do FinUP.", *html_grupos],
+        ("Ver meus vencimentos", link),
+        [
+            "Equipe FinUP",
+            f'<span style="color:#6b7280;font-size:12px">Não quer mais receber este lembrete? '
+            f'<a href="{escape(desligar)}" style="color:#6b7280">Desligar os e-mails de vencimento</a>. '
+            "Você também pode religar em Configurações.</span>",
+        ],
+    )
+    return assunto, "\n".join(texto), html
+
+
+def processar_avisos_vencimentos(momento=None) -> int:
+    """Um e-mail por dia por pessoa, a partir das 7h (Brasília), se algo vence hoje ou amanhã."""
+    from app.models import ContaPagar
+    from app.utils.assinatura import usuario_tem_acesso
+
+    momento = momento or agora()
+    if (momento + FUSO_BRASILIA).hour < HORA_ENVIO:
+        return 0
+    hoje = hoje_brasilia(momento)
+    referencia = hoje.isoformat()
+    ja = db.session.query(AvisoEnviado.usuario_id).filter(
+        AvisoEnviado.tipo == VENCIMENTOS_DIA, AvisoEnviado.referencia == referencia
+    )
+    ids = [
+        uid
+        for (uid,) in db.session.query(ContaPagar.usuario_id)
+        .filter(
+            ContaPagar.ativo.is_(True),
+            ContaPagar.data_pagamento.is_(None),
+            ContaPagar.status.notin_(("pago", "recebido")),
+            ContaPagar.vencimento.in_((hoje, hoje + timedelta(days=1))),
+            ContaPagar.usuario_id.notin_(ja),
+        )
+        .distinct()
+        .limit(LOTE)
+        .all()
+    ]
+    enviados = 0
+    for uid in ids:
+        u = db.session.get(Usuario, uid)
+        if not u or not u.ativo or not u.email_verificado or not u.eh_email:
+            continue
+        if not usuario_tem_acesso(u) or not recebe_vencimentos(uid):
+            continue
+        conteudo = montar_aviso_vencimentos(u, hoje)
+        if conteudo and _enviar(u, VENCIMENTOS_DIA, referencia, *conteudo):
+            enviados += 1
+    return enviados
+
+
+TAREFAS.append(processar_avisos_vencimentos)

@@ -1,0 +1,21 @@
+{% extends 'auth/_layout.html' %}
+{% block titulo %}Lembretes de vencimento{% endblock %}
+{% block conteudo %}
+  <header class="entrada-titulo">
+    <h1>Lembretes de vencimento</h1>
+    {% if invalido %}
+      <p>Este link não é válido. Para mudar seus e-mails, entre no FinUP e vá em Configurações.</p>
+    {% elif feito %}
+      <p>Pronto. Você não vai mais receber o e-mail de vencimentos. Para religar, vá em Configurações › Perfil.</p>
+    {% else %}
+      <p>Quer parar de receber o e-mail diário com as contas que vencem hoje e amanhã?</p>
+    {% endif %}
+  </header>
+  {% if not invalido and not feito %}
+  <form method="post" class="entrada-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary btn-block" type="submit">Desligar os e-mails de vencimento</button>
+  </form>
+  {% endif %}
+  <p class="entrada-rodape"><a href="{{ url_for('auth.login') }}">Entrar no FinUP</a></p>
+{% endblock %}

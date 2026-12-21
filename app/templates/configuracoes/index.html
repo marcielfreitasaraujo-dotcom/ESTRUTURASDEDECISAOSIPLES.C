@@ -45,6 +45,14 @@
       </label>
       <button class="btn btn-primary" type="submit">Salvar celular</button>
     </form>
+    <form action="{{ url_for('configuracoes.avisos') }}" method="post" class="stack" style="margin-top:1rem">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p style="margin:0"><strong>E-mail de vencimentos</strong></p>
+      <p class="muted" style="margin:0">Todo dia, a partir das 7h, um e-mail com as contas que vencem hoje e amanhã (só quando houver alguma).
+        {% if recebe_vencimentos %}Está <strong>ligado</strong>.{% else %}Está <strong>desligado</strong>.{% endif %}</p>
+      <input type="hidden" name="vencimentos_email" value="{{ '0' if recebe_vencimentos else '1' }}">
+      <button class="btn btn-ghost" type="submit">{{ 'Desligar e-mail de vencimentos' if recebe_vencimentos else 'Ligar e-mail de vencimentos' }}</button>
+    </form>
   </article>
 
   <article class="card">
