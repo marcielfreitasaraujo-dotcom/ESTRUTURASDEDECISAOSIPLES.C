@@ -97,6 +97,13 @@
     </div>
   </article>
 
+  {% if not current_user.eh_admin %}
+  <article class="card danger-zone">
+    <header class="card-head"><h2>Excluir minha conta</h2></header>
+    <p class="muted">Apaga de vez sua conta e todos os seus dados no FinUP. Não dá para desfazer.</p>
+    <a class="btn btn-danger" href="{{ url_for('configuracoes.excluir_conta') }}">Excluir minha conta</a>
+  </article>
+  {% endif %}
   {% if current_user.eh_admin %}
   <article class="card">
     <header class="card-head"><h2>Família</h2></header>

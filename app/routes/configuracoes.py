@@ -298,3 +298,71 @@ def desligar_avisos(token):
             db.session.rollback()
             logger.exception("Falha ao desligar avisos pelo link")
     return render_template("configuracoes/desligar_avisos.html", invalido=False, feito=feito)
+
+
+# ------------------------------------------------------- excluir a conta
+
+CONFIRMACAO_EXCLUIR = "EXCLUIR"
+
+
+@configuracoes_bp.route("/excluir-conta")
+def excluir_conta_info():
+    """Página pública (exigida pela Google Play) explicando como excluir a conta."""
+    return render_template("configuracoes/excluir_conta_info.html")
+
+
+@configuracoes_bp.route("/configuracoes/excluir-conta", methods=["GET", "POST"])
+@login_required
+def excluir_conta():
+    from flask_login import logout_user
+
+    from app.services.email import enviar_email
+    from app.services.usuarios import remover_usuario_completo
+    from app.utils import limite
+
+    if current_user.eh_admin:
+        flash("A conta de administrador não pode ser excluída por aqui.", "erro")
+        return redirect(url_for("configuracoes.index"))
+    if request.method == "GET":
+        return render_template("configuracoes/excluir_conta.html", confirmacao=CONFIRMACAO_EXCLUIR)
+
+    chave = str(current_user.id)
+    if limite.bloqueado("excluir-conta", chave):
+        flash("Muitas tentativas. Espere alguns minutos e tente de novo.", "erro")
+        return redirect(url_for("configuracoes.excluir_conta"))
+    if (request.form.get("confirmacao") or "").strip().upper() != CONFIRMACAO_EXCLUIR:
+        flash(f"Digite {CONFIRMACAO_EXCLUIR} para confirmar.", "erro")
+        return redirect(url_for("configuracoes.excluir_conta"))
+    if not current_user.verificar_senha(request.form.get("senha") or ""):
+        limite.registrar_falha("excluir-conta", chave)
+        flash("Senha incorreta.", "erro")
+        return redirect(url_for("configuracoes.excluir_conta"))
+
+    usuario = db.session.get(Usuario, current_user.id)
+    email = usuario.username if "@" in (usuario.username or "") else None
+    nome = (usuario.nome or "").split(" ")[0]
+    uid = usuario.id
+    try:
+        remover_usuario_completo(usuario)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        logger.exception("Falha ao excluir a conta %s a pedido do próprio usuário", uid)
+        flash("Não foi possível excluir agora. Tente de novo ou fale com a gente pelo WhatsApp (99) 99167-7463.", "erro")
+        return redirect(url_for("configuracoes.excluir_conta"))
+    logger.info("Conta %s excluída a pedido do próprio usuário", uid)
+    logout_user()
+    session.clear()
+    if email:
+        try:
+            enviar_email(
+                para=email,
+                assunto="Sua conta no FinUP foi excluída",
+                texto=(f"Olá{', ' + nome if nome else ''}.\n\nSua conta no FinUP e os dados dela foram excluídos, "
+                       "como você pediu. Se você tinha assinatura, a exclusão da conta não cancela cobranças: "
+                       "fale com a gente pelo WhatsApp (99) 99167-7463 se precisar de ajuda.\n\nEquipe FinUP"),
+            )
+        except Exception:
+            logger.exception("Falha ao enviar o e-mail de conta excluída")
+    flash("Sua conta e os dados dela foram excluídos.", "sucesso")
+    return redirect(url_for("auth.login"))

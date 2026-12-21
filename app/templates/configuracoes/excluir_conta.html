@@ -1,0 +1,23 @@
+{% extends 'auth/_layout.html' %}
+{% from 'auth/_campos.html' import campo, campo_senha, mensagens %}
+{% block titulo %}Excluir minha conta{% endblock %}
+{% block conteudo %}
+  <header class="entrada-titulo">
+    <h1>Excluir minha conta</h1>
+    <p>Isso apaga de vez a sua conta e tudo que está nela. <strong>Não dá para desfazer.</strong></p>
+  </header>
+  {{ mensagens() }}
+  <div class="excluir-conta__info">
+    <p><strong>O que é apagado:</strong> seus dados de cadastro (nome, e-mail, telefone, foto), lançamentos, contas, cartões, vencimentos, orçamentos, metas e comprovantes.</p>
+    <p><strong>O que fica guardado:</strong> só o registro dos pagamentos da assinatura, pelo prazo que a lei exige.</p>
+    <p><strong>Tem assinatura?</strong> Excluir a conta não cancela cobranças. Se precisar, fale com a gente pelo WhatsApp (99) 99167-7463.</p>
+    <p>Quer guardar seus dados antes? Use <em>Relatórios › Exportar Excel</em>.</p>
+  </div>
+  <form method="post" class="entrada-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ campo_senha('Sua senha', 'senha', 'campo-senha-excluir', extra='required') }}
+    {{ campo('Digite ' ~ confirmacao ~ ' para confirmar', 'confirmacao', icone_nome='senha', placeholder=confirmacao, autocomplete='off', extra='required') }}
+    <button class="btn btn-danger btn-block" type="submit">Excluir minha conta para sempre</button>
+  </form>
+  <p class="entrada-rodape"><a href="{{ url_for('configuracoes.index') }}">Cancelar e voltar</a></p>
+{% endblock %}

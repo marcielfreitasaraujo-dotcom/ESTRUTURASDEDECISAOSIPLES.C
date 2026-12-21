@@ -396,3 +396,8 @@
 
 /* Campo armadilha para robôs: fora da tela, invisível para pessoas */
 .entrada-extra { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* Excluir conta */
+.excluir-conta__info { display: grid; gap: 0.6rem; margin: 0 0 1.25rem; font-size: 0.93rem; line-height: 1.5; }
+.excluir-conta__info p, .excluir-conta__info ol { margin: 0; }
+.excluir-conta__info ol { padding-left: 1.2rem; display: grid; gap: 0.25rem; }

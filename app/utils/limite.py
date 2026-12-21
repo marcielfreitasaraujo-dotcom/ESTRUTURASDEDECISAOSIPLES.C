@@ -21,7 +21,8 @@ LIMITES = {
     "login-ip": 40,
     "codigo": 6,
     "esqueci-ip": 10,
-    "cadastro-ip": 5,  # contas criadas pelo mesmo endereço em 15 min
+    "cadastro-ip": 5,
+    "excluir-conta": 5,  # senha errada ao excluir a conta  # contas criadas pelo mesmo endereço em 15 min
 }
 
 
