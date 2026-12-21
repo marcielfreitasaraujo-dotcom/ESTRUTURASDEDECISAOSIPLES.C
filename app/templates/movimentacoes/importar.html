@@ -1,0 +1,38 @@
+{% extends 'base_fx.html' %}
+{% from 'components/fx.html' import ic %}
+{% block title %}Importar extrato{% endblock %}
+{% block content %}
+<section class="fx-pagehead">
+  <div>
+    <p class="fx-eyebrow">Lançamentos</p>
+    <h1 class="fx-h1">Importar extrato do banco</h1>
+    <p class="fx-pagehead__sub">Traga os lançamentos do banco de uma vez, em vez de digitar um por um.</p>
+  </div>
+</section>
+
+<article class="fx-card importar">
+  {% if not contas %}
+    <p>Cadastre primeiro a conta do banco em <a href="{{ url_for('contas.index') }}">Contas</a>.</p>
+  {% else %}
+  <ol class="importar__passos">
+    <li>No app ou site do seu banco, abra o <strong>extrato</strong> e escolha <strong>exportar</strong> ou <strong>baixar</strong> no formato <strong>OFX</strong> (ou CSV/planilha).</li>
+    <li>Escolha abaixo a conta do FinUP e o arquivo.</li>
+    <li>Na próxima tela você confere cada lançamento antes de salvar. Nada é gravado sem a sua confirmação.</li>
+  </ol>
+  <form method="post" enctype="multipart/form-data" class="importar__form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="fx-field">
+      <span class="fx-label">Conta do extrato</span>
+      <select class="fx-select" name="conta_id" required>
+        {% for c in contas %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="fx-field">
+      <span class="fx-label">Arquivo (OFX ou CSV, até 2 MB)</span>
+      <input class="fx-input" type="file" name="arquivo" accept=".ofx,.qfx,.csv,.txt" required>
+    </label>
+    <button class="fx-btn fx-btn--primary" type="submit">{{ ic('upload') }}Ler extrato</button>
+  </form>
+  {% endif %}
+</article>
+{% endblock %}

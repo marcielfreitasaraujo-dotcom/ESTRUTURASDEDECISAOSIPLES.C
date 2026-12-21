@@ -1,0 +1,49 @@
+{% extends 'base_fx.html' %}
+{% from 'components/fx.html' import ic %}
+{% block title %}Conferir extrato{% endblock %}
+{% block content %}
+<section class="fx-pagehead">
+  <div>
+    <p class="fx-eyebrow">Importar extrato · {{ conta.nome }}</p>
+    <h1 class="fx-h1">Confira antes de salvar</h1>
+    <p class="fx-pagehead__sub">{{ linhas|length }} lançamento(s) no arquivo · {{ novos }} novo(s). Desmarque o que não quiser trazer.</p>
+  </div>
+  <div class="fx-row"><a class="fx-btn fx-btn--ghost" href="{{ url_for('movimentacoes.importar') }}">{{ ic('arrow-left') }}Outro arquivo</a></div>
+</section>
+
+<form method="post" action="{{ url_for('movimentacoes.importar_confirmar') }}" class="fx-card importar">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="conta_id" value="{{ conta.id }}">
+  <p class="fx-small fx-text-2" style="margin-top:0">
+    Entradas viram <strong>receitas</strong> e saídas viram <strong>despesas</strong> na conta {{ conta.nome }}.
+    Os marcados como “já importado” ou “parece já lançado” vêm desmarcados para não contar duas vezes.
+  </p>
+  <ul class="importar__lista">
+    {% for x in linhas %}{% set i = loop.index0 %}
+    <li class="importar__item importar__item--{{ x.situacao }}">
+      <label class="importar__check">
+        <input type="checkbox" name="incluir" value="{{ i }}" {% if x.situacao == 'novo' %}checked{% endif %} {% if x.situacao == 'importado' %}disabled{% endif %}>
+      </label>
+      <div class="importar__info">
+        <strong>{{ x.descricao }}</strong>
+        <span class="fx-small fx-text-2">{{ x.data | data_br }}
+          {% if x.situacao == 'importado' %} · já importado antes{% elif x.situacao == 'parecido' %} · parece já lançado (mesmo dia e valor){% endif %}</span>
+        <select class="fx-select importar__cat" name="cat_{{ i }}" aria-label="Categoria de {{ x.descricao }}">
+          <option value="">Sem categoria</option>
+          {% for c in (cat_receita if x.tipo == 'receita' else cat_despesa) %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+        </select>
+      </div>
+      <span class="fx-money {{ 'fx-money--pos' if x.tipo == 'receita' else 'fx-money--neg' }}">{{ '+' if x.tipo == 'receita' else '−' }} {{ x.valor_abs | moeda }}</span>
+      <input type="hidden" name="data_{{ i }}" value="{{ x.data.isoformat() }}">
+      <input type="hidden" name="valor_{{ i }}" value="{{ x.valor }}">
+      <input type="hidden" name="desc_{{ i }}" value="{{ x.descricao }}">
+      <input type="hidden" name="fitid_{{ i }}" value="{{ x.fitid }}">
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="fx-row" style="margin-top:1rem">
+    <button class="fx-btn fx-btn--primary" type="submit">{{ ic('check') }}Importar os marcados</button>
+    <a class="fx-btn fx-btn--ghost" href="{{ url_for('movimentacoes.index') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

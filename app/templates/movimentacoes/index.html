@@ -15,6 +15,7 @@
     <p class="fx-pagehead__sub">{{ ic('calendar', 'fx-ic--sm') }} {{ inicio | data_br }} — {{ fim | data_br }} · {{ total_itens }} lançamento{{ 's' if total_itens != 1 }}</p>
   </div>
   <div class="fx-row">
+    <a class="fx-btn fx-btn--ghost" href="{{ url_for('movimentacoes.importar') }}">{{ ic('upload') }}Importar extrato</a>
     <button class="fx-btn fx-btn--primary" type="button" data-open-lancamento data-tipo="{{ tipo_atual if tipo_atual in ('receita', 'despesa', 'transferencia') else 'despesa' }}">
       {{ ic('plus') }}{{ 'Nova receita' if tipo_atual == 'receita' else ('Nova despesa' if tipo_atual == 'despesa' else 'Novo lançamento') }}
     </button>

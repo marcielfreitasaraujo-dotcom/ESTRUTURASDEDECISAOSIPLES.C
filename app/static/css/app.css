@@ -1115,3 +1115,18 @@ code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 6px
 .funil__linha { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
 .funil__barra { height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
 .funil__barra span { display: block; height: 100%; border-radius: 999px; background: #2dd4bf; }
+
+/* Importar extrato */
+.importar { padding: 1.1rem 1.25rem; }
+.importar__passos { margin: 0 0 1.25rem; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+.importar__form { display: grid; gap: 0.9rem; max-width: 460px; }
+.importar__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.importar__item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem;
+  padding: 0.7rem 0.8rem; border: 1px solid var(--fx-border, rgba(148, 163, 184, 0.25)); border-radius: 12px; }
+.importar__item--importado { opacity: 0.55; }
+.importar__item--parecido { border-color: rgba(251, 191, 36, 0.55); }
+.importar__check input { width: 20px; height: 20px; }
+.importar__info { display: grid; gap: 0.25rem; min-width: 0; }
+.importar__info strong { overflow-wrap: anywhere; }
+.importar__cat { max-width: 260px; }
+.importar__item .fx-money { white-space: nowrap; font-weight: 700; }
