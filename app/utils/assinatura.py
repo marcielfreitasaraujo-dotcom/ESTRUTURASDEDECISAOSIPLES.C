@@ -374,6 +374,8 @@ def endpoints_livres_assinatura() -> set[str]:
         "service_worker",
         "assetlinks",
         "configuracoes.desligar_avisos",
+        "configuracoes.excluir_conta",
+        "configuracoes.excluir_conta_info",
         "auth.login",
         "auth.cadastro",
         "auth.logout",

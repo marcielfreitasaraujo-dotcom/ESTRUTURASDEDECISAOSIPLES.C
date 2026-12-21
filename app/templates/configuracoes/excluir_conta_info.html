@@ -1,0 +1,20 @@
+{% extends 'auth/_layout.html' %}
+{% block titulo %}Como excluir sua conta do FinUP{% endblock %}
+{% block conteudo %}
+  <header class="entrada-titulo">
+    <h1>Como excluir sua conta</h1>
+    <p>Você pode excluir sua conta do FinUP (app e site) quando quiser.</p>
+  </header>
+  <div class="excluir-conta__info">
+    <p><strong>Pelo app ou pelo site:</strong></p>
+    <ol>
+      <li>Entre na sua conta.</li>
+      <li>Abra <em>Configurações</em>.</li>
+      <li>No fim da página, toque em <em>Excluir minha conta</em>, digite sua senha e confirme.</li>
+    </ol>
+    <p><strong>Sem conseguir entrar?</strong> Peça a exclusão pelo WhatsApp <a href="https://wa.me/559991677463">(99) 99167-7463</a>, informando o e-mail da conta.</p>
+    <p><strong>O que é apagado:</strong> dados de cadastro (nome, e-mail, telefone, foto), lançamentos, contas, cartões, vencimentos, orçamentos, metas e comprovantes. A exclusão é imediata.</p>
+    <p><strong>O que fica guardado:</strong> só o registro dos pagamentos da assinatura, pelo prazo que a lei exige.</p>
+  </div>
+  <p class="entrada-rodape"><a href="{{ url_for('auth.login') }}">Entrar no FinUP</a></p>
+{% endblock %}

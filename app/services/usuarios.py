@@ -24,6 +24,33 @@ from app.models import (
 )
 
 
+def _limpar_tabelas_extras(uid: int) -> None:
+    """Tabelas novas e de pagamento que apontam para o usuário.
+
+    Pedidos da Kiwify/Hotmart ficam guardados (obrigação fiscal), só sem o vínculo
+    com a conta. O resto é apagado aqui mesmo, para não depender do banco
+    aplicar o ON DELETE CASCADE (o SQLite de teste não aplica).
+    """
+    from app.models import (
+        AvisoEnviado,
+        CadastroInfo,
+        CobrancaAssinatura,
+        FotoPerfil,
+        HotmartPedido,
+        KiwifyPedido,
+        MetaEconomia,
+        MovimentacaoImportada,
+        PreferenciaAviso,
+        TourInicial,
+    )
+
+    db.session.execute(update(KiwifyPedido).where(KiwifyPedido.usuario_id == uid).values(usuario_id=None))
+    db.session.execute(update(HotmartPedido).where(HotmartPedido.usuario_id == uid).values(usuario_id=None))
+    for modelo in (CobrancaAssinatura, AvisoEnviado, CadastroInfo, FotoPerfil, MetaEconomia,
+                   MovimentacaoImportada, PreferenciaAviso, TourInicial):
+        modelo.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
+
+
 def remover_usuario_completo(membro: Usuario) -> str:
     """Apaga o usuário e os dados financeiros dele. Retorna o nome para flash."""
     if membro is None:
@@ -77,6 +104,7 @@ def remover_usuario_completo(membro: Usuario) -> str:
     Recorrencia.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
     Movimentacao.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
     Cartao.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
+    _limpar_tabelas_extras(uid)
     Orcamento.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
     Notificacao.query.filter_by(usuario_id=uid).delete(synchronize_session=False)
     Auditoria.query.filter_by(usuario_id=uid).delete(synchronize_session=False)

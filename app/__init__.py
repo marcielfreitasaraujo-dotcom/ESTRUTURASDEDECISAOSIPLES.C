@@ -281,6 +281,8 @@ def create_app(config_class=None) -> Flask:
             "service_worker",
             "assetlinks",
             "configuracoes.desligar_avisos",
+            "configuracoes.excluir_conta",
+            "configuracoes.excluir_conta_info",
         ):
             return
         from datetime import date
