@@ -76,7 +76,7 @@
       {{ item(url_for('recorrencias.index'), 'repeat', 'Recorrentes', ep.startswith('recorrencias.')) }}
       {{ item(url_for('orcamentos.index'), 'target', 'Orçamento', ep.startswith('orcamentos.')) }}
       {{ item(url_for('metas.index'), 'piggy-bank', 'Metas', ep.startswith('metas.')) }}
-      {{ item(url_for('movimentacoes.investimentos'), 'chart-line', 'Investimentos', tipo_arg == 'investimento') }}
+      {{ item(url_for('movimentacoes.investimentos'), 'chart-line', 'Investimentos', tipo_arg == 'investimento' or ep == 'movimentacoes.investimentos') }}
       <p class="fx-nav__group">Organização</p>
       {{ item(url_for('categorias.index'), 'tags', 'Categorias', ep.startswith('categorias.')) }}
       {{ item(url_for('relatorios.index'), 'chart-column', 'Relatórios', ep.startswith('relatorios.')) }}

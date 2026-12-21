@@ -1148,3 +1148,15 @@ code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 6px
 .meta-barra span { display: block; height: 100%; border-radius: 999px; background: #2dd4bf; }
 .meta-barra--ok span { background: #4ade80; }
 .metas-inicio__item { display: grid; gap: 0.35rem; padding: 0.75rem 1.1rem; }
+
+/* Tela de investimentos */
+.invest-grade { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.invest-barras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.35rem; align-items: end; }
+.invest-barras__mes { display: grid; gap: 0.3rem; justify-items: center; min-width: 0; }
+.invest-barras__valor { font-size: 0.62rem; color: var(--fx-text-2, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-height: 0.9rem; }
+.invest-barras__trilho { width: 100%; max-width: 34px; height: 150px; display: flex; align-items: flex-end; background: rgba(148, 163, 184, 0.12); border-radius: 8px; overflow: hidden; }
+.invest-barras__barra { display: block; width: 100%; background: var(--fx-invest, #a78bfa); border-radius: 8px 8px 0 0; min-height: 0; }
+.invest-barras__rotulo { font-size: 0.72rem; color: var(--fx-text-2, #94a3b8); }
+.invest-cats { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.invest-cats li { display: grid; gap: 0.35rem; }
+@media (max-width: 480px) { .invest-barras__valor { display: none; } .invest-barras__trilho { height: 110px; } }
