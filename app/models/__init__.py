@@ -3,6 +3,7 @@ from app.models.foto_perfil import FotoPerfil
 from app.models.cadastro_info import CadastroInfo
 from app.models.boas_vindas import TourInicial
 from app.models.aviso import AvisoEnviado
+from app.models.preferencia_aviso import PreferenciaAviso
 from app.models.conta import Conta, TIPOS_CONTA
 from app.models.categoria import Categoria, TIPOS_CATEGORIA
 from app.models.movimentacao import Movimentacao, TIPOS_MOVIMENTACAO, FORMAS_PAGAMENTO
@@ -22,6 +23,7 @@ __all__ = [
     "CadastroInfo",
     "TourInicial",
     "AvisoEnviado",
+    "PreferenciaAviso",
     "Conta",
     "TIPOS_CONTA",
     "Categoria",

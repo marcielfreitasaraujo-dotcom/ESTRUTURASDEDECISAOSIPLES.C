@@ -373,6 +373,7 @@ def endpoints_livres_assinatura() -> set[str]:
         "web_manifest",
         "service_worker",
         "assetlinks",
+        "configuracoes.desligar_avisos",
         "auth.login",
         "auth.cadastro",
         "auth.logout",

@@ -24,8 +24,11 @@ def index():
     membros = []
     if current_user.eh_admin:
         membros = Usuario.query.order_by(Usuario.perfil.desc(), Usuario.nome).all()
+    from app.services.avisos import recebe_vencimentos
+
     telefone = formatar_telefone(telefone_atual(current_user.id))
-    return render_template("configuracoes/index.html", membros=membros, telefone=telefone)
+    return render_template("configuracoes/index.html", membros=membros, telefone=telefone,
+                           recebe_vencimentos=recebe_vencimentos(current_user.id))
 
 
 @configuracoes_bp.route("/configuracoes/perfil", methods=["POST"])
@@ -258,3 +261,40 @@ def zerar():
     db.session.commit()
     flash("Tudo zerado. Contas em R$ 0,00, sem lançamentos. Os logins da família foram mantidos.", "sucesso")
     return redirect(url_for("dashboard.index"))
+
+
+@configuracoes_bp.route("/configuracoes/avisos", methods=["POST"])
+@login_required
+def avisos():
+    from app.services.avisos import definir_recebe_vencimentos
+
+    recebe = request.form.get("vencimentos_email") == "1"
+    try:
+        definir_recebe_vencimentos(current_user.id, recebe)
+    except SQLAlchemyError:
+        db.session.rollback()
+        logger.exception("Falha ao salvar preferência de avisos")
+        flash("Não foi possível salvar agora. Tente de novo.", "erro")
+        return redirect(url_for("configuracoes.index"))
+    flash("E-mail de vencimentos ligado." if recebe else "E-mail de vencimentos desligado.", "sucesso")
+    return redirect(url_for("configuracoes.index"))
+
+
+@configuracoes_bp.route("/avisos/desligar/<token>", methods=["GET", "POST"])
+def desligar_avisos(token):
+    """Link do rodapé do e-mail. GET só mostra a página (leitores de e-mail abrem links sozinhos)."""
+    from app.services.avisos import definir_recebe_vencimentos, ler_token_desligar
+
+    uid = ler_token_desligar(token)
+    usuario = db.session.get(Usuario, uid) if uid else None
+    if usuario is None:
+        return render_template("configuracoes/desligar_avisos.html", invalido=True, feito=False), 404
+    feito = False
+    if request.method == "POST":
+        try:
+            definir_recebe_vencimentos(usuario.id, False)
+            feito = True
+        except SQLAlchemyError:
+            db.session.rollback()
+            logger.exception("Falha ao desligar avisos pelo link")
+    return render_template("configuracoes/desligar_avisos.html", invalido=False, feito=feito)
