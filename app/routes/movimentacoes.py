@@ -194,7 +194,19 @@ def despesas():
 @movimentacoes_bp.route("/investimentos")
 @login_required
 def investimentos():
-    return redirect(url_for("movimentacoes.index", tipo="investimento", periodo=request.args.get("periodo", "ultimos_90")))
+    if request.args.get("periodo"):  # links antigos com período continuam abrindo a lista filtrada
+        return redirect(url_for("movimentacoes.index", tipo="investimento", periodo=request.args["periodo"]))
+    from app.services.investimentos import painel
+
+    try:
+        dados = painel(id_casa())
+    except Exception:
+        db.session.rollback()
+        import logging
+
+        logging.getLogger(__name__).exception("Falha no painel de investimentos")
+        return redirect(url_for("movimentacoes.index", tipo="investimento", periodo="ultimos_90"))
+    return render_template("investimentos/index.html", p=dados)
 
 
 @movimentacoes_bp.route("/movimentacoes/nova", methods=["POST"])

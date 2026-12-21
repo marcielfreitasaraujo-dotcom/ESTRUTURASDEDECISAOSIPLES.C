@@ -1,0 +1,112 @@
+{% extends 'base_fx.html' %}
+{% from 'components/fx.html' import ic, kpi, money %}
+{% block title %}Investimentos{% endblock %}
+{% block content %}
+<section class="fx-pagehead">
+  <div>
+    <p class="fx-eyebrow">Planejamento</p>
+    <h1 class="fx-h1">Investimentos</h1>
+    <p class="fx-pagehead__sub">Quanto você aplicou, mês a mês. Para lançar um aporte, use uma despesa com categoria de investimento.</p>
+  </div>
+  <div class="fx-row">
+    <a class="fx-btn fx-btn--ghost" href="{{ url_for('movimentacoes.index', tipo='investimento', periodo='ultimos_90') }}">{{ ic('list') }}Ver lançamentos</a>
+    <button class="fx-btn fx-btn--primary" type="button" data-open-lancamento data-tipo="despesa">{{ ic('plus') }}Registrar aporte</button>
+  </div>
+</section>
+
+<section class="fx-grid-kpi fx-mb">
+  {{ kpi('Aplicado neste mês', p.no_mes, 'calendar', 'invest', nota='até hoje') }}
+  {{ kpi('Aplicado em ' ~ p.ano, p.no_ano, 'chart-column', 'invest', nota='desde janeiro') }}
+  {{ kpi('Total aplicado', p.total, 'piggy-bank', 'invest', nota='todos os aportes lançados') }}
+  {{ kpi('Média por mês', p.media_12, 'trending-up', 'info', nota='últimos 12 meses · ' ~ p.meses_com_aporte ~ ' com aporte') }}
+</section>
+
+<section class="invest-grade">
+  <article class="fx-card">
+    <header class="fx-card__head">
+      <div class="fx-card__title">{{ ic('chart-column') }}<h2 class="fx-h2">Aportes nos últimos 12 meses</h2></div>
+    </header>
+    <div class="fx-card__body">
+      {% if p.meses_com_aporte %}
+      <ol class="invest-barras" aria-label="Aportes por mês">
+        {% for m in p.meses %}
+        <li class="invest-barras__mes" title="{{ m.titulo }}: {{ m.valor | moeda }}" aria-label="{{ m.titulo }}: {{ m.valor | moeda }}">
+          <span class="invest-barras__trilho"><span class="invest-barras__barra" style="height:{{ m.pct }}%"></span></span>
+          <span class="invest-barras__rotulo">{{ m.rotulo }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="fx-empty"><span class="fx-tile fx-tile--invest">{{ ic('chart-line') }}</span>
+        <span>Nenhum aporte nos últimos 12 meses.</span>
+        <span class="fx-small fx-text-2">Lance uma despesa com a categoria “Investimentos” (ou outra marcada como investimento) e ela aparece aqui.</span>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="fx-card">
+    <header class="fx-card__head">
+      <div class="fx-card__title">{{ ic('chart-pie') }}<h2 class="fx-h2">Onde você investiu</h2></div>
+    </header>
+    <div class="fx-card__body">
+      {% if p.categorias %}
+      <ul class="invest-cats">
+        {% for c in p.categorias %}
+        <li>
+          <div class="fx-between"><span>{{ c.nome }}</span><span class="fx-strong">{{ money(c.valor) }} <small class="fx-text-2">· {{ c.pct }}%</small></span></div>
+          <div class="meta-barra" aria-hidden="true"><span style="width:{{ c.pct }}%"></span></div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="fx-text-2 fx-small">Sem aportes ainda.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="fx-card fx-card--flush">
+    <header class="fx-card__head">
+      <div class="fx-card__title">{{ ic('landmark') }}<h2 class="fx-h2">Contas de investimento e poupança</h2></div>
+    </header>
+    {% if p.contas %}
+    <ul class="fx-list">
+      {% for item in p.contas %}
+      <li><a class="fx-list__item" href="{{ url_for('contas.detalhe', conta_id=item.conta.id) }}">
+        <span class="fx-tile fx-tile--sm fx-tile--invest">{{ ic('piggy-bank' if item.conta.tipo == 'poupanca' else 'chart-line', 'fx-ic--sm') }}</span>
+        <span class="fx-list__main"><span class="fx-list__title">{{ item.conta.nome }}</span><span class="fx-list__meta">{{ item.conta.tipo_label }}</span></span>
+        {{ money(item.saldo, 'neg' if item.saldo < 0 else '') }}
+      </a></li>
+      {% endfor %}
+    </ul>
+    <footer class="fx-card__foot fx-between"><span class="fx-text-2 fx-small">Saldo somado</span>{{ money(p.saldo_contas, 'neg' if p.saldo_contas < 0 else '') }}</footer>
+    {% else %}
+    <div class="fx-empty"><span class="fx-tile fx-tile--invest">{{ ic('landmark') }}</span>
+      <span>Nenhuma conta do tipo Investimentos ou Poupança.</span>
+      <a class="fx-btn fx-btn--secondary fx-btn--sm" href="{{ url_for('contas.index') }}">Cadastrar conta</a>
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="fx-card fx-card--flush">
+    <header class="fx-card__head">
+      <div class="fx-card__title">{{ ic('arrow-left-right') }}<h2 class="fx-h2">Últimos aportes</h2></div>
+      <a class="fx-btn fx-btn--ghost fx-btn--sm" href="{{ url_for('movimentacoes.index', tipo='investimento', periodo='ultimos_90') }}">Ver todos{{ ic('chevron-right', 'fx-ic--sm') }}</a>
+    </header>
+    {% if p.ultimos %}
+    <ul class="fx-list">
+      {% for mov in p.ultimos %}
+      <li><a class="fx-list__item" href="{{ url_for('movimentacoes.detalhe', mov_id=mov.id) }}">
+        <span class="fx-list__main"><span class="fx-list__title">{{ mov.descricao }}</span>
+          <span class="fx-list__meta">{{ mov.data | data_br }} · {{ mov.categoria.nome if mov.categoria else 'Sem categoria' }} · {{ mov.conta.nome }}</span></span>
+        {{ money(mov.valor) }}
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="fx-empty"><span>Nenhum aporte lançado.</span></div>
+    {% endif %}
+  </article>
+</section>
+<p class="fx-small fx-text-2" style="margin-top:1rem">O FinUP mostra o valor que você aplicou. Rendimentos não são calculados: para acompanhar o valor atualizado, mantenha o saldo da conta de investimento em dia.</p>
+{% endblock %}
