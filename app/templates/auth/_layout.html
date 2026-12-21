@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
   {% block head_extra %}
+  <script src="{{ url_for('static', filename='js/app-android.js') }}"></script>
   <script src="{{ url_for('static', filename='js/pwa-register.js') }}" defer></script>
   {% endblock %}
 </head>
