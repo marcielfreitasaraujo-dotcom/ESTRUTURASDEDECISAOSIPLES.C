@@ -1107,3 +1107,11 @@ code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 6px
   transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
 }
 .tour__foco[hidden], .tour__fundo[hidden] { display: none; }
+
+/* Funil de clientes (Financeiro) */
+.funil__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.funil__periodos { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.funil__etapas { list-style: none; margin: 0.75rem 0; padding: 0; display: grid; gap: 0.85rem; }
+.funil__linha { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.3rem; }
+.funil__barra { height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.funil__barra span { display: block; height: 100%; border-radius: 999px; background: #2dd4bf; }

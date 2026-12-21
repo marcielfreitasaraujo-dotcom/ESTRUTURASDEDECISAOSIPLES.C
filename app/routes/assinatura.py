@@ -251,8 +251,17 @@ def index():
     db.session.commit()
     membros = Usuario.query.order_by(Usuario.perfil.desc(), Usuario.nome).all()
     resumo = resumo_financeiro_assinatura(membros)
+    try:
+        from app.services.funil import calcular_funil
+
+        funil = calcular_funil(request.args.get("periodo", "30"))
+    except Exception:
+        db.session.rollback()
+        logging.getLogger(__name__).exception("Falha ao calcular o funil de clientes")
+        funil = None
     return render_template(
         "assinatura/index.html",
+        funil=funil,
         membros=membros,
         telefones=telefones_por_usuario(),
         bloqueio_ativo=bloqueio_assinatura_ativo(),

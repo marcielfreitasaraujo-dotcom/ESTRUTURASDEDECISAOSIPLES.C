@@ -9,7 +9,38 @@
   </div>
 </section>
 
-<section class="kpi-grid kpi-3" aria-label="Resumo financeiro da assinatura">
+{% if funil %}
+<article class="card funil" aria-label="Funil de clientes">
+  <header class="card-head funil__topo">
+    <h2>Funil de clientes</h2>
+    <nav class="funil__periodos" aria-label="Período">
+      {% for chave, nome in funil.periodos %}
+        <a href="{{ url_for('assinatura.index', periodo=chave) }}" class="btn btn-sm {{ 'btn-primary' if chave == funil.periodo else 'btn-ghost' }}">{{ nome }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <p class="muted" style="margin-top:0">Quem criou conta ({{ funil.rotulo|lower }}), sem administrador, família e robôs, e até onde cada pessoa chegou.</p>
+  <ol class="funil__etapas">
+    {% for e in funil.etapas %}
+    <li class="funil__etapa">
+      <div class="funil__linha">
+        <span>{{ e.nome }}</span>
+        <strong>{{ e.qtd }}{% if e.pct is not none and not loop.first %} <small class="muted">· {{ e.pct }}%</small>{% endif %}</strong>
+      </div>
+      <div class="funil__barra" aria-hidden="true"><span style="width:{{ e.pct or 0 }}%"></span></div>
+      {% if e.dica %}<small class="muted">{{ e.dica }}</small>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="muted" style="margin-bottom:0">
+    Em teste agora: <strong>{{ funil.em_teste }}</strong> ·
+    Teste acabou sem assinar: <strong>{{ funil.teste_sem_assinar }}</strong> ·
+    De quem testou, assinam: <strong>{{ funil.conversao_teste if funil.conversao_teste is not none else '—' }}{% if funil.conversao_teste is not none %}%{% endif %}</strong>
+  </p>
+</article>
+{% endif %}
+
+<section class="kpi-grid kpi-3" style="margin-top:1rem" aria-label="Resumo financeiro da assinatura">
   <article class="kpi receita">
     <span>Assinaturas ativas</span>
     <strong>{{ resumo.ativos }}</strong>
