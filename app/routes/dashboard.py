@@ -36,6 +36,7 @@ def index():
     sincronizar_status(uid)
     db.session.commit()
     from app.services.orcamentos import estourados
+    from app.services.metas import resumo_inicio
     from app.services.cartoes import (
         competencia_da_compra,
         parcelas_competencia,
@@ -90,6 +91,7 @@ def index():
         hoje=hoje,
         orcamentos_estouro=estourados(uid, hoje.year, hoje.month),
         faturas_abertas=faturas_abertas,
+        metas_inicio=resumo_inicio(uid),
     )
 
 

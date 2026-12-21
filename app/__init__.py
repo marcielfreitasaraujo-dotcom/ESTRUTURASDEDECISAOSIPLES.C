@@ -106,6 +106,7 @@ def create_app(config_class=None) -> Flask:
     from app.routes.relatorios import relatorios_bp
     from app.routes.cartoes import cartoes_bp
     from app.routes.orcamentos import orcamentos_bp
+    from app.routes.metas import metas_bp
     from app.routes.assinatura import assinatura_bp
     from app.routes.design import design_bp
 
@@ -122,6 +123,7 @@ def create_app(config_class=None) -> Flask:
     app.register_blueprint(relatorios_bp)
     app.register_blueprint(cartoes_bp)
     app.register_blueprint(orcamentos_bp)
+    app.register_blueprint(metas_bp)
     app.register_blueprint(assinatura_bp)
     app.register_blueprint(design_bp)
 

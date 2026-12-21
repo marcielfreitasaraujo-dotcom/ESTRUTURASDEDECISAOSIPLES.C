@@ -1,0 +1,80 @@
+{% extends 'base_fx.html' %}
+{% from 'components/fx.html' import ic %}
+{% block title %}Metas de economia{% endblock %}
+{% block content %}
+<section class="fx-pagehead">
+  <div>
+    <p class="fx-eyebrow">Planejamento</p>
+    <h1 class="fx-h1">Metas de economia</h1>
+    <p class="fx-pagehead__sub">Defina quanto quer juntar e até quando. O FinUP mostra o progresso e quanto guardar por mês.</p>
+  </div>
+</section>
+
+<details class="fx-card metas-nova" {% if not itens %}open{% endif %}>
+  <summary class="fx-btn fx-btn--primary">{{ ic('plus') }}Nova meta</summary>
+  <form method="post" action="{{ url_for('metas.nova') }}" class="metas-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="fx-field"><span class="fx-label">Nome</span>
+      <input class="fx-input" name="nome" maxlength="80" placeholder="Ex.: Reserva de emergência" required></label>
+    <label class="fx-field"><span class="fx-label">Quanto quer juntar (R$)</span>
+      <input class="fx-input" name="valor_alvo" inputmode="decimal" placeholder="10.000,00" required></label>
+    <label class="fx-field"><span class="fx-label">Até quando (opcional)</span>
+      <input class="fx-input" type="date" name="prazo"></label>
+    <label class="fx-field"><span class="fx-label">Acompanhar pelo saldo de uma conta (opcional)</span>
+      <select class="fx-select" name="conta_id">
+        <option value="">Não — vou anotar o que guardar</option>
+        {% for c in contas %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+      </select></label>
+    <label class="fx-field"><span class="fx-label">Já tenho guardado (R$, opcional)</span>
+      <input class="fx-input" name="guardado" inputmode="decimal" placeholder="0,00"></label>
+    <button class="fx-btn fx-btn--primary" type="submit">{{ ic('check') }}Criar meta</button>
+  </form>
+</details>
+
+{% if itens %}
+<section class="metas-grade">
+  {% for p in itens %}{% set m = p.meta %}
+  <article class="fx-card meta-card">
+    <header class="fx-between">
+      <h2 class="fx-h2">{{ m.nome }}</h2>
+      <span class="fx-strong">{{ p.pct }}%</span>
+    </header>
+    <div class="meta-barra {{ 'meta-barra--ok' if p.concluida }}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.pct }}" aria-label="Progresso de {{ m.nome }}"><span style="width:{{ p.pct }}%"></span></div>
+    <p class="meta-card__valores"><strong>{{ p.guardado | moeda }}</strong> de {{ m.valor_alvo | moeda }}</p>
+    <p class="fx-small fx-text-2 meta-card__info">
+      {% if p.concluida %}Meta alcançada! 🎉
+      {% else %}Faltam {{ p.falta | moeda }}{% if p.por_mes %} · guarde <strong>{{ p.por_mes | moeda }}/mês</strong> até {{ m.prazo | data_br }}{% elif p.atrasada %} · o prazo ({{ m.prazo | data_br }}) já passou{% endif %}{% endif %}
+      {% if p.vinculada %}<br>Acompanha o saldo da conta <strong>{{ m.conta.nome }}</strong>.{% endif %}
+    </p>
+    {% if not p.vinculada %}
+    <form method="post" action="{{ url_for('metas.guardar', meta_id=m.id) }}" class="meta-card__guardar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input class="fx-input" name="valor" inputmode="decimal" placeholder="Valor (R$)" aria-label="Valor para {{ m.nome }}" required>
+      <button class="fx-btn fx-btn--primary fx-btn--sm" name="acao" value="guardar" type="submit">{{ ic('plus', 'fx-ic--sm') }}Guardar</button>
+      <button class="fx-btn fx-btn--ghost fx-btn--sm" name="acao" value="retirar" type="submit">{{ ic('minus', 'fx-ic--sm') }}Retirar</button>
+    </form>
+    {% endif %}
+    <details class="meta-card__editar">
+      <summary class="fx-small">Editar ou excluir</summary>
+      <form method="post" action="{{ url_for('metas.editar', meta_id=m.id) }}" class="metas-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="fx-field"><span class="fx-label">Nome</span><input class="fx-input" name="nome" value="{{ m.nome }}" maxlength="80" required></label>
+        <label class="fx-field"><span class="fx-label">Quanto quer juntar (R$)</span><input class="fx-input" name="valor_alvo" value="{{ m.valor_alvo | moeda | replace('R$ ', '') }}" inputmode="decimal" required></label>
+        <label class="fx-field"><span class="fx-label">Até quando</span><input class="fx-input" type="date" name="prazo" value="{{ m.prazo.isoformat() if m.prazo else '' }}"></label>
+        <label class="fx-field"><span class="fx-label">Conta vinculada</span>
+          <select class="fx-select" name="conta_id">
+            <option value="">Nenhuma (anoto à mão)</option>
+            {% for c in contas %}<option value="{{ c.id }}" {% if c.id == m.conta_id %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}
+          </select></label>
+        <button class="fx-btn fx-btn--secondary fx-btn--sm" type="submit">Salvar</button>
+      </form>
+      <form method="post" action="{{ url_for('metas.excluir', meta_id=m.id) }}" onsubmit="return confirm('Excluir esta meta? Seus lançamentos e contas não mudam.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="fx-btn fx-btn--ghost fx-btn--sm meta-card__excluir" type="submit">{{ ic('trash-2', 'fx-ic--sm') }}Excluir meta</button>
+      </form>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

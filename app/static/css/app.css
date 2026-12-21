@@ -1130,3 +1130,21 @@ code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 6px
 .importar__info strong { overflow-wrap: anywhere; }
 .importar__cat { max-width: 260px; }
 .importar__item .fx-money { white-space: nowrap; font-weight: 700; }
+
+/* Metas de economia */
+.metas-nova { padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.metas-nova > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.metas-nova > summary::-webkit-details-marker { display: none; }
+.metas-form { display: grid; gap: 0.8rem; max-width: 520px; margin-top: 1rem; }
+.metas-grade { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.meta-card { padding: 1.1rem 1.25rem; display: grid; gap: 0.6rem; align-content: start; }
+.meta-card .fx-h2 { margin: 0; overflow-wrap: anywhere; }
+.meta-card__valores, .meta-card__info { margin: 0; }
+.meta-card__guardar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.meta-card__guardar .fx-input { flex: 1 1 120px; min-width: 0; }
+.meta-card__editar summary { cursor: pointer; color: var(--fx-text-2, #94a3b8); }
+.meta-card__excluir { margin-top: 0.5rem; color: #f87171; }
+.meta-barra { height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.meta-barra span { display: block; height: 100%; border-radius: 999px; background: #2dd4bf; }
+.meta-barra--ok span { background: #4ade80; }
+.metas-inicio__item { display: grid; gap: 0.35rem; padding: 0.75rem 1.1rem; }
