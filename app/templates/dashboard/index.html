@@ -174,6 +174,24 @@
     {% endif %}
   </article>
 
+  {% if metas_inicio %}
+  <article class="fx-card fx-card--flush">
+    <header class="fx-card__head">
+      <div class="fx-card__title">{{ ic('piggy-bank') }}<h2 class="fx-h2">Metas de economia</h2></div>
+      <a class="fx-btn fx-btn--ghost fx-btn--sm" href="{{ url_for('metas.index') }}">Ver todas{{ ic('chevron-right', 'fx-ic--sm') }}</a>
+    </header>
+    <ul class="fx-list metas-inicio">
+      {% for p in metas_inicio %}
+        <li class="metas-inicio__item">
+          <div class="fx-between"><span class="fx-strong">{{ p.meta.nome }}</span><span class="fx-small fx-text-2">{{ p.pct }}%</span></div>
+          <div class="meta-barra {{ 'meta-barra--ok' if p.concluida }}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.pct }}" aria-label="{{ p.meta.nome }}"><span style="width:{{ p.pct }}%"></span></div>
+          <span class="fx-small fx-text-2">{{ p.guardado | moeda }} de {{ p.meta.valor_alvo | moeda }}{% if p.concluida %} · concluída 🎉{% elif p.por_mes %} · guardar {{ p.por_mes | moeda }}/mês{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endif %}
+
   <article class="fx-card">
     <header class="fx-card__head">
       <div class="fx-card__title">{{ ic('chart-line') }}<h2 class="fx-h2">Evolução do saldo</h2></div>
